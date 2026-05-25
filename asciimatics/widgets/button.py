@@ -37,66 +37,23 @@ class Button(Widget):
         self._on_click = on_click
         self._label = label
 
-    def set_layout(self, x: int, y: int, offset: int, w: int, h: int):
-        # Do the usual layout work. then recalculate exact x/w values for the
-        # rendered button.
-        super().set_layout(x, y, offset, w, h)
-        text_width = self.string_len(self._text)
-        if self._add_box:
-            # Minimize widget to make a nice little button.  Only centre it if there are no label offsets.
-            if offset == 0:
-                self._x += max(0, (self.width - text_width) // 2)
-            self._w = min(self._w, text_width) + offset
-        else:
-            # Maximize text to make for a consistent colouring when used in menus.
-            self._text += " " * (self._w - text_width)
 
-    def update(self, frame_no: int):
-        self._draw_label()
 
-        assert self._frame
-        (colour, attr, bg) = self._pick_colours("button")
-        self._frame.canvas.print_at(self._text, self._x + self._offset, self._y, colour, attr, bg)
 
-    def reset(self):
-        self._value = False
 
-    def process_event(self, event: Optional[Event]) -> Optional[Event]:
-        if isinstance(event, KeyboardEvent):
-            if event.key_code in [ord(" "), 10, 13]:
-                self._on_click()
-                return None
-            # Ignore any other key press.
-            return event
-        if isinstance(event, MouseEvent):
-            if event.buttons != 0 and self.is_mouse_over(event, include_label=False):
-                self._on_click()
-                return None
-        # Ignore other events
-        return event
-
-    def required_height(self, offset: int, width: int):
-        return 1
 
     @property
     def text(self):
         """
         The current text for this Button.
         """
-        return self._text_raw
+        pass
 
-    @text.setter
-    def text(self, new_text):
-        self._text_raw = new_text
-        self._text = f"< {new_text} >" if self._add_box else new_text
 
     @property
     def value(self):
         """
         The current value for this Button.
         """
-        return self._value
+        pass
 
-    @value.setter
-    def value(self, new_value):
-        self._value = new_value

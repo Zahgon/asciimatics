@@ -108,11 +108,6 @@ default_arrow = [
 
 
 # Simple static function to swap between 2 images to make a sprite blink.
-def _blink():
-    if random.random() > 0.9:
-        return 0
-    else:
-        return 1
 
 
 class Sam(Sprite):

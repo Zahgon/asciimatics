@@ -51,11 +51,6 @@ class _TimePickerPopup(_TempPopup):
         self._minutes.value = parent.value.minute
         self._seconds.value = parent.value.second
 
-    def _on_close(self, cancelled: bool):
-        if not cancelled:
-            self._parent.value = self._parent.value.replace(hour=self._hours.value,
-                                                            minute=self._minutes.value,
-                                                            second=self._seconds.value)
 
 
 class TimePicker(_BasePicker):
@@ -83,16 +78,3 @@ class TimePicker(_BasePicker):
         self._value = datetime.now().time()
         self.include_seconds = seconds
 
-    def update(self, frame_no: int):
-        self._draw_label()
-
-        # This widget only ever needs display the current selection - the separate Frame does all
-        # the clever stuff when it has the focus.
-        assert self._frame
-        (colour, attr, background) = self._pick_colours("edit_text")
-        self._frame.canvas.print_at(self._value.strftime("%H:%M:%S" if self.include_seconds else "%H:%M"),
-                                    self._x + self._offset,
-                                    self._y,
-                                    colour,
-                                    attr,
-                                    background)

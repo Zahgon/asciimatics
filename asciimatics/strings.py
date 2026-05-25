@@ -141,7 +141,7 @@ class ColouredText():
         """
         Check whether parsed (i.e. displayed) text starts with specified string.
         """
-        return False if self._text is None else self._text.startswith(str(text))
+        pass
 
     def join(self, others: Iterable[str]) -> "ColouredText":
         """
@@ -149,37 +149,32 @@ class ColouredText():
 
         :param others: the list of other objects to join.
         """
-        try:
-            return ColouredText(self._raw_text.join([x.raw_text for x in others]),  # type: ignore
-                                parser=self._parser,
-                                colour=self._init_colour)
-        except AttributeError:
-            return ColouredText(self._raw_text.join(others), parser=self._parser, colour=self._init_colour)
+        pass
 
     @property
     def colour_map(self) -> Optional[List[Tuple[Optional[int], Optional[int], Optional[int]]]]:
         """
         Colour map for the processed text (for use with `paint` method).
         """
-        return self._colour_map
+        pass
 
     @property
     def raw_text(self) -> str:
         """
         Raw (unprocessed) text for this object.
         """
-        return self._raw_text
+        pass
 
     @property
     def first_colour(self) -> Optional[Tuple[Optional[int], Optional[int], Optional[int]]]:
         """
         First colour triplet used for this text.
         """
-        return self._init_colour
+        pass
 
     @property
     def last_colour(self) -> Tuple[Optional[int], Optional[int], Optional[int]]:
         """
         Last colour triplet used for this text.
         """
-        return self._last_colour
+        pass

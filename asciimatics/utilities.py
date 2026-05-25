@@ -85,54 +85,8 @@ class BoxTool():
 
         :param style: One of ``ASCII_LINE``, ``SINGLE_LINE``, or ``DOUBLE_LINE``
         """
-        return self._style
+        pass
 
-    @style.setter
-    def style(self, style: int):
-        self._style = style
-
-        if style == SINGLE_LINE and self.unicode_aware:
-            self.down_right = "┌"
-            self.down_left = "┐"
-            self.up_right = "└"
-            self.up_left = "┘"
-            self.h = "─"
-            self.h_inside = "─"
-            self.v = "│"
-            self.v_inside = "│"
-            self.v_left = "┤"
-            self.v_right = "├"
-            self.h_up = "┴"
-            self.h_down = "┬"
-            self.cross = "┼"
-        elif style == DOUBLE_LINE and self.unicode_aware:
-            self.down_right = "╔"
-            self.down_left = "╗"
-            self.up_right = "╚"
-            self.up_left = "╝"
-            self.h = "═"
-            self.h_inside = "═"
-            self.v = "║"
-            self.v_inside = "║"
-            self.v_left = "╣"
-            self.v_right = "╠"
-            self.h_up = "╩"
-            self.h_down = "╦"
-            self.cross = "╬"
-        else:
-            self.down_left = "+"
-            self.down_right = "+"
-            self.up_right = "+"
-            self.up_left = "+"
-            self.h = "-"
-            self.h_inside = "-"
-            self.v = "|"
-            self.v_inside = ":"
-            self.v_left = "+"
-            self.v_right = "+"
-            self.h_up = "+"
-            self.h_down = "+"
-            self.cross = "+"
 
     # --- Empty box methods
     def box_top(self, width: int) -> str:
@@ -141,7 +95,7 @@ class BoxTool():
 
         :param width: width of box, including corners
         """
-        return self.down_right + (width - 2) * self.h + self.down_left
+        pass
 
     def box_bottom(self, width: int) -> str:
         """
@@ -149,7 +103,7 @@ class BoxTool():
 
         :param width: width of box, including corners
         """
-        return self.up_right + (width - 2) * self.h + self.up_left
+        pass
 
     def box_line(self, width: int) -> str:
         """
@@ -158,15 +112,10 @@ class BoxTool():
 
         :param width: width of box including sides
         """
-        return self.v + (width - 2) * ' ' + self.v
+        pass
 
     def box(self, width: int, height: int) -> str:
         """
         Returns a string containing a box with the given width and height.
         """
-        lines = [self.box_top(width)]
-        for _ in range(height - 2):
-            lines.append(self.box_line(width))
-
-        lines.append(self.box_bottom(width))
-        return '\n'.join(lines) + '\n'
+        pass

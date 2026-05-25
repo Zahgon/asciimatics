@@ -33,48 +33,24 @@ class Label(Widget):
         self._required_height = height
         self._align = align
 
-    def process_event(self, event: Optional[Event]) -> Optional[Event]:
-        # Labels have no user interactions
-        return event
 
-    def update(self, frame_no: int):
-        assert self._frame
-        (colour, attr, background) = self._frame.palette[self._pick_palette_key("label",
-                                                                                selected=False,
-                                                                                allow_input_state=False)]
-        for i, text in enumerate(_split_text(self._text, self._w, self._h, self._frame.canvas.unicode_aware)):
-            self._frame.canvas.paint(f"{text:{self._align}{self._w}}",
-                                     self._x,
-                                     self._y + i,
-                                     colour,
-                                     attr,
-                                     background)
 
     def reset(self):
         pass
 
-    def required_height(self, offset: int, width: int) -> int:
-        # Allow one line for text and a blank spacer before it.
-        return self._required_height
 
     @property
     def text(self):
         """
         The current text for this Label.
         """
-        return self._text
+        pass
 
-    @text.setter
-    def text(self, new_value):
-        self._text = new_value
 
     @property
     def value(self) -> None:
         """
         The current value for this Label.
         """
-        return None
+        pass
 
-    @value.setter
-    def value(self, new_value):
-        self._value = new_value

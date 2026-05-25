@@ -103,56 +103,19 @@ class StaticRenderer(Renderer):
         self._colour_map: list[list[list[tuple[Optional[int], Optional[int], Optional[int]]]]] = []
         self._plain_images: list[list[str]] = []
 
-    def reset(self):
-        self._index = 0
 
     def _convert_images(self):
         """
         Convert any images into a more Screen-friendly format.
         """
-        self._plain_images = []
-        self._colour_map = []
-        for image in self._images:
-            colour_map = []
-            new_image = []
-            for line in image.split("\n"):
-                new_line = ""
-                attributes: tuple[Optional[int], Optional[int], Optional[int]] = (None, None, None)
-                colours = []
-                while len(line) > 0:
-                    match = self._colour_sequence.match(line)
-                    if match is None:
-                        new_line += line[0]
-                        colours.append(attributes)
-                        line = line[1:]
-                    else:
-                        # The regexp either matches:
-                        # - 2,3,4 for ${c,a,b}
-                        # - 5,6 for ${c,a}
-                        # - 7 for ${c}.
-                        if match.group(2) is not None:
-                            attributes = (int(match.group(2)),
-                                          ATTRIBUTES[match.group(3)],
-                                          int(match.group(4)))
-                        elif match.group(5) is not None:
-                            attributes = (int(match.group(5)), ATTRIBUTES[match.group(6)], None)
-                        else:
-                            attributes = (int(match.group(7)), 0, None)
-                        line = match.group(8)
-                new_image.append(new_line)
-                colour_map.append(colours)
-            self._plain_images.append(new_image)
-            self._colour_map.append(colour_map)
+        pass
 
     @property
     def images(self) -> Iterable[List[str]]:
         """
         :return: An iterator of all the images in the Renderer.
         """
-        if len(self._plain_images) <= 0:
-            self._convert_images()
-
-        return iter(self._plain_images)
+        pass
 
     @property
     def rendered_text(
@@ -160,44 +123,21 @@ class StaticRenderer(Renderer):
         """
         :return: The next image and colour map in the sequence as a tuple.
         """
-        if len(self._plain_images) <= 0:
-            self._convert_images()
-
-        if self._animation is None:
-            index = self._index
-            self._index += 1
-            if self._index >= len(self._plain_images):
-                self._index = 0
-        else:
-            index = self._animation()
-        return self._plain_images[index], self._colour_map[index]
+        pass
 
     @property
     def max_height(self) -> int:
         """
         :return: The max height of the rendered text (across all images if an animated renderer).
         """
-        if len(self._plain_images) <= 0:
-            self._convert_images()
-
-        if self._max_height == 0:
-            for image in self._plain_images:
-                self._max_height = max(len(image), self._max_height)
-        return self._max_height
+        pass
 
     @property
     def max_width(self) -> int:
         """
         :return: The max width of the rendered text (across all images if an animated renderer).
         """
-        if len(self._plain_images) <= 0:
-            self._convert_images()
-
-        if self._max_width == 0:
-            for image in self._plain_images:
-                new_max = max(wcswidth(x) for x in image)
-                self._max_width = max(new_max, self._max_width)
-        return self._max_width
+        pass
 
 
 class DynamicRenderer(Renderer, metaclass=ABCMeta):
@@ -219,8 +159,7 @@ class DynamicRenderer(Renderer, metaclass=ABCMeta):
         """
         Clear the current image.
         """
-        # self._canvas.clear_buffer(Screen.COLOUR_WHITE, Screen.A_NORMAL, Screen.COLOUR_BLACK)
-        self._canvas.clear_buffer(None, 0, 0)
+        pass
 
     def _write(self,
                text: str,
@@ -242,15 +181,9 @@ class DynamicRenderer(Renderer, metaclass=ABCMeta):
         This is only kept for back compatibility.  Direct access to the canvas methods is
         preferred.
         """
-        self._canvas.print_at(text, x, y, colour, attr, bg)
+        pass
 
-    @property
-    def _plain_image(self) -> List[str]:
-        return self._canvas.plain_image
 
-    @property
-    def _colour_map(self) -> List[List[Tuple[Optional[int], Optional[int], Optional[int]]]]:
-        return self._canvas.colour_map
 
     @abstractmethod
     def _render_now(self) -> Tuple[List[str], List[List[Tuple[Optional[int], Optional[int], Optional[int]]]]]:
@@ -274,22 +207,6 @@ class DynamicRenderer(Renderer, metaclass=ABCMeta):
         :returns: an iterable of image/colour map tuples.
         """
 
-    @property
-    def images(self) -> Iterable[List[str]]:
-        # Attempt to get all images.  Note that many are genuinely dynamic and so will only return one.
-        return [x[0] for x in self._render_all()]
 
-    @property
-    def rendered_text(
-            self) -> Tuple[List[str], List[List[Tuple[Optional[int], Optional[int], Optional[int]]]]]:
-        if self._must_clear:
-            self._clear()
-        return self._render_now()
 
-    @property
-    def max_height(self) -> int:
-        return self._canvas.height
 
-    @property
-    def max_width(self) -> int:
-        return self._canvas.width

@@ -38,28 +38,6 @@ class _TempPopup(Frame):
         # Internal state for the pop-up
         self._parent = parent
 
-    def process_event(self, event: Optional[Event]) -> Optional[Event]:
-        # Look for events that will close the pop-up - e.g. clicking outside the Frame or Enter key.
-        cancelled = False
-        if event is not None:
-            if isinstance(event, KeyboardEvent):
-                if event.key_code in [Screen.ctrl("M"), Screen.ctrl("J"), ord(" ")]:
-                    event = None
-                elif event.key_code == Screen.KEY_ESCAPE:
-                    event = None
-                    cancelled = True
-            elif isinstance(event, MouseEvent) and event.buttons != 0:
-                if self._outside_frame(event):
-                    event = None
-
-        # Remove this pop-up if we're done; otherwise bubble up the event.
-        if event is None:
-            try:
-                self.close(cancelled)
-            except InvalidFields:
-                # Nothing to do as we've already prevented the Effect from being removed.
-                pass
-        return super().process_event(event)
 
     def close(self, cancelled: bool = False):
         """
@@ -67,9 +45,7 @@ class _TempPopup(Frame):
 
         :param cancelled: Whether the pop-up was cancelled (e.g. by pressing Esc).
         """
-        assert self._scene
-        self._on_close(cancelled)
-        self._scene.remove_effect(self)
+        pass
 
     @abstractmethod
     def _on_close(self, cancelled):

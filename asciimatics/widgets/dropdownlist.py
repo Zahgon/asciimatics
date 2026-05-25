@@ -62,13 +62,7 @@ class _DropdownPopup(_TempPopup):
         # Set up the correct time.
         self._list.value = parent.value
 
-    def _link(self):
-        # pylint: disable=protected-access
-        self._field.value = self._list.options[self._list._line][0]
 
-    def _on_close(self, cancelled: bool):
-        if not cancelled:
-            self._parent.value = self._list.value
 
 
 class DropdownList(Widget):
@@ -114,83 +108,26 @@ class DropdownList(Widget):
         """
         The set of allowed options for the drop-down list.
         """
-        return self._options
+        pass
 
-    @options.setter
-    def options(self, new_value):
-        self._options = new_value
-        self.value = self._value
 
     @property
     def fit(self) -> Optional[bool]:
         """
         Whether to shrink to largest element width or not.
         """
-        return self._fit
+        pass
 
-    def update(self, frame_no: int):
-        self._draw_label()
-
-        # This widget only ever needs display the current selection - the separate Frame does all
-        # the clever stuff when it has the focus.
-        text = "" if self._line is None else self._options[self._line][0]
-        (colour, attr, background) = self._pick_colours("field", selected=self._has_focus)
-        if self._fit:
-            width = min(max(map(lambda x: wcswidth(x[0]), self._options)) + 1, self.width - 3)
-        else:
-            width = self.width - 3
-
-        # For unicode output, we need to adjust for any double width characters.
-        assert self._frame
-        output = _enforce_width(text, width, self._frame.canvas.unicode_aware)
-        output_tweak = wcswidth(output) - len(output)
-
-        self._frame.canvas.print_at(f"[ {output:{width - output_tweak}}]",
-                                    self._x + self._offset,
-                                    self._y,
-                                    colour,
-                                    attr,
-                                    background)
 
     def reset(self):
         pass
 
-    def process_event(self, event: Optional[Event]) -> Optional[Event]:
-        if event is not None:
-            if isinstance(event, KeyboardEvent):
-                if event.key_code in [Screen.ctrl("M"), Screen.ctrl("J"), ord(" ")]:
-                    event = None
-            elif isinstance(event, MouseEvent):
-                if event.buttons != 0:
-                    if self.is_mouse_over(event, include_label=False):
-                        event = None
-            if event is None:
-                self._child = _DropdownPopup(self)
-                assert self.frame and self.frame.scene
-                self.frame.scene.add_effect(self._child)
 
-        return event
-
-    def required_height(self, offset: int, width: int):
-        return 1
 
     @property
     def value(self):
         """
         The current value for this DropdownList.
         """
-        return self._value
+        pass
 
-    @value.setter
-    def value(self, new_value):
-        # Only trigger change notification after we've changed selection
-        old_value = self._value
-        self._value = new_value
-        for i, [_, value] in enumerate(self._options):
-            if value == new_value:
-                self._line = i
-                break
-        else:
-            self._value = self._line = None
-        if old_value != self._value and self._on_change:
-            self._on_change()

@@ -47,27 +47,13 @@ class Scene():
             application reset - e.g. due to a screen resize.
         :param screen: New screen to use if old_scene is not None.
         """
-        # Always reset all the effects.
-        for effect in self._effects:
-            effect.reset()
-
-        # If we have an old Scene to recreate, get the data out of that and
-        # apply it where possible by cloning objects where appropriate.
-        if old_scene:
-            for old_effect in old_scene.effects:
-                # catching AttributeErrors here has hidden bugs, so explicitly
-                # check for the cloning interface before calling it.
-                if hasattr(old_effect, "clone"):
-                    old_effect.clone(screen, self)
+        pass
 
     def exit(self):
         """
         Handle any tidy up required on the exit of the Scene.
         """
-        # Save off any persistent state for each effect.
-        for effect in self._effects:
-            if hasattr(effect, "save"):
-                effect.save()
+        pass
 
     def add_effect(self, effect: Effect, reset: bool = True):
         """
@@ -80,11 +66,7 @@ class Scene():
         :param effect: The Effect to be added.
         :param reset: Whether to reset the Effect that has just been added.
         """
-        # Reset the effect in case this is in the middle of a Scene.
-        if reset:
-            effect.reset()
-        effect.register_scene(self)
-        self._effects.append(effect)
+        pass
 
     def remove_effect(self, effect: Effect):
         """
@@ -92,7 +74,7 @@ class Scene():
 
         :param effect: The effect to remove.
         """
-        self._effects.remove(effect)
+        pass
 
     def process_event(self, event: Event) -> Optional[Event]:
         """
@@ -104,37 +86,32 @@ class Scene():
         :param event: The Event that has been triggered.
         :returns: None if the Scene processed the event, else the original event.
         """
-        for effect in reversed(self._effects):
-            new_event = effect.process_event(event)
-            if new_event is None:
-                break
-            event = new_event
-        return event
+        pass
 
     @property
     def name(self) -> Optional[str]:
         """
         :return: The name of this Scene.  May be None.
         """
-        return self._name
+        pass
 
     @property
     def effects(self) -> List[Any]:
         """
         :return: The list of Effects in this Scene.
         """
-        return self._effects
+        pass
 
     @property
     def duration(self) -> int:
         """
         :return: The length of the scene in frames.
         """
-        return self._duration
+        pass
 
     @property
     def clear(self) -> bool:
         """
         :return: Whether the Scene should clear at the start.
         """
-        return self._clear
+        pass

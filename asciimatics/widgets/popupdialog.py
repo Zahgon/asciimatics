@@ -78,11 +78,6 @@ class PopUpDialog(Frame):
         # Ensure that we have the right palette in place
         self.set_theme(theme)
 
-    def _destroy(self, selected: int):
-        if self._scene:
-            self._scene.remove_effect(self)
-        if self._on_close:
-            self._on_close(selected)
 
     def clone(self, screen: Screen, scene: Scene):
         """
@@ -91,6 +86,4 @@ class PopUpDialog(Frame):
         :param screen: The new Screen object to clone into.
         :param scene: The new Scene object to clone into.
         """
-        # Only clone the object if the function is safe to do so.
-        if self._on_close is None or isfunction(self._on_close):
-            scene.add_effect(PopUpDialog(screen, self._text, self._buttons, self._on_close))
+        pass

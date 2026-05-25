@@ -111,152 +111,16 @@ class MultiColumnListBox(_BaseListBox):
         :param max_width: The maximum width allowed for this widget.
         :return: the integer width of the column in characters
         """
-        if isinstance(width, float):
-            return int(max_width * width)
-        if width == 0:
-            width = (max_width - sum(self._spacing) -
-                     sum(self._get_width(x, max_width) for x in self._columns if x != 0))
-        return width
+        pass
 
-    def _print_cell(self,
-                    space: int,
-                    text: Union[ColouredText, str],
-                    align: str,
-                    width: int,
-                    x: int,
-                    y: int,
-                    foreground: Optional[int],
-                    attr: Optional[int],
-                    background: Optional[int]):
-        # Sort out spacing first.
-        assert self._frame
-        if space:
-            self._frame.canvas.print_at(self._space_delimiter * space, x, y, foreground, attr, background)
 
-        # Now align text, taking into account double space glyphs.
-        paint_text = text
-        if self.string_len(str(text)) > width:
-            paint_text, truncated = _enforce_width_ext(
-                text[self._start_char:], width, self._frame.canvas.unicode_aware)
-            if truncated:
-                paint_text = paint_text[:-3] + "..."
 
-        text_size = self.string_len(str(paint_text))
-        if text_size < width:
-            # Default does no alignment or padding.
-            buffer_1 = buffer_2 = ""
-            if align == "<":
-                buffer_2 = " " * (width - text_size)
-            elif align == ">":
-                buffer_1 = " " * (width - text_size)
-            elif align == "^":
-                start_len = int((width - text_size) / 2)
-                buffer_1 = " " * start_len
-                buffer_2 = " " * (width - text_size - start_len)
-            paint_text = paint_text.join([buffer_1, buffer_2])
-        self._frame.canvas.paint(
-            str(paint_text),
-            x + space,
-            y,
-            foreground,
-            attr,
-            background,
-            colour_map=paint_text.colour_map if hasattr(paint_text, "colour_map") else None)
-
-    def update(self, frame_no: int):
-        self._draw_label()
-
-        # Calculate new visible limits if needed.
-        height = self._h
-        width = self._w
-        delta_y = 0
-
-        # Clear out the existing box content
-        assert self._frame
-        (colour, attr, background) = self._frame.palette["field"]
-        for i in range(height):
-            self._frame.canvas.print_at(" " * width,
-                                        self._x + self._offset,
-                                        self._y + i + delta_y,
-                                        colour,
-                                        attr,
-                                        background)
-
-        # Allow space for titles if needed.
-        if self._titles:
-            delta_y += 1
-            height -= 1
-
-        # Decide whether we need to show or hide the scroll bar and adjust width accordingly.
-        if self._add_scroll_bar:
-            self._add_or_remove_scrollbar(width, height, delta_y)
-        if self._scroll_bar:
-            width -= 1
-
-        # Now draw the titles if needed.
-        if self._titles:
-            row_dx = 0
-            colour, attr, background = self._frame.palette["title"]
-            for i, [title, align, space] in enumerate(zip(self._titles, self._align, self._spacing)):
-                assert isinstance(title, (str, ColouredText))
-                cell_width = self._get_width(self._columns[i], width)
-                self._print_cell(space,
-                                 title,
-                                 align,
-                                 cell_width,
-                                 self._x + self._offset + row_dx,
-                                 self._y,
-                                 colour,
-                                 attr,
-                                 background)
-                row_dx += cell_width + space
-
-        # Don't bother with anything else if there are no options to render.
-        if len(self._options) <= 0:
-            return
-
-        # Render visible portion of the text.
-        self._start_line = max(0, self._line - height + 1, min(self._start_line, self._line))
-        for i, [row, _] in enumerate(self._options):
-            if self._start_line <= i < self._start_line + height:
-                colour, attr, background = self._pick_colours("field", i == self._line)
-                row_dx = 0
-                # Try to handle badly formatted data, where row lists don't
-                # match the expected number of columns.
-                for text, cell_width2, align2, space2 in zip_longest(
-                        row, self._columns, self._align, self._spacing, fillvalue=""):
-                    if cell_width2 == "":
-                        break
-                    assert isinstance(cell_width2, (int, float))
-                    assert isinstance(space2, int)
-                    cell_width = self._get_width(cell_width2, width)
-                    self._print_cell(space2,
-                                     text,
-                                     align2,
-                                     cell_width,
-                                     self._x + self._offset + row_dx,
-                                     self._y + i + delta_y - self._start_line,
-                                     colour,
-                                     attr,
-                                     background)
-                    row_dx += cell_width + space2
-
-        # And finally draw any scroll bar.
-        if self._scroll_bar:
-            self._scroll_bar.update()
-
-    def _find_option(self, search_value: str) -> Optional[int]:
-        for row, value in self._options:
-            # TODO: Should this be aware of a sort column?
-            if row[0].startswith(search_value):
-                return value
-        return None
 
     def _max_len(self) -> int:
         """
         Max length of any entry in the options.
         """
-        return max(max(len(y) for y in x[0]) for x in self._options)
+        pass
 
     def _parse_option(self, option: List[str]) -> List[ColouredText]:
         """
@@ -265,15 +129,7 @@ class MultiColumnListBox(_BaseListBox):
         :param option: the option to parse
         :returns: the option parsed and converted to ColouredText.
         """
-        assert self._parser
-        option_items = []
-        for item in option:
-            try:
-                value = ColouredText(item.raw_text, self._parser)  # type: ignore
-            except AttributeError:
-                value = ColouredText(item, self._parser)
-            option_items.append(value)
-        return option_items
+        pass
 
     @property
     def options(self):
@@ -282,10 +138,5 @@ class MultiColumnListBox(_BaseListBox):
 
         This is a list of tuples ([<col 1 string>, ..., <col n string>], <internal value>).
         """
-        return self._options
+        pass
 
-    @options.setter
-    def options(self, new_value):
-        # Set net list of options and then force an update to the current value to align with the new options.
-        self._options = self._parse_options(new_value)
-        self.value = self._value

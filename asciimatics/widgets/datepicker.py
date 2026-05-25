@@ -54,24 +54,8 @@ class _DatePickerPopup(_TempPopup):
         self._months.value = parent.value.month
         self._days.value = parent.value.day
 
-    def _check_date(self, value: int):
-        try:
-            date(self._years.value, self._months.value, value)
-            return True
-        except (TypeError, ValueError):
-            return False
 
-    def _refresh_day(self):
-        self._days.value = self._days.value
 
-    def _on_close(self, cancelled: bool):
-        try:
-            if not cancelled:
-                self._parent.value = self._parent.value.replace(day=self._days.value,
-                                                                month=self._months.value,
-                                                                year=self._years.value)
-        except ValueError as e:
-            raise InvalidFields([self._days.value]) from e
 
 
 class DatePicker(_BasePicker):
@@ -98,16 +82,3 @@ class DatePicker(_BasePicker):
         self._value = datetime.now().date()
         self._year_range = year_range
 
-    def update(self, frame_no: int):
-        self._draw_label()
-
-        # This widget only ever needs display the current selection - the separate Frame does all
-        # the clever stuff when it has the focus.
-        assert self._frame
-        (colour, attr, background) = self._pick_colours("edit_text")
-        self._frame.canvas.print_at(self._value.strftime("%d/%b/%Y"),
-                                    self._x + self._offset,
-                                    self._y,
-                                    colour,
-                                    attr,
-                                    background)

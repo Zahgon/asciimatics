@@ -52,78 +52,13 @@ class ListBox(_BaseListBox):
         self._centre = centre
         self._add_scroll_bar = add_scroll_bar
 
-    def update(self, frame_no: int):
-        self._draw_label()
 
-        # Prepare to calculate new visible limits if needed.
-        height = self._h
-        width = self._w - self._offset
-
-        # Clear out the existing box content
-        assert self._frame
-        (colour, attr, background) = self._frame.palette["field"]
-        for i in range(height):
-            self._frame.canvas.print_at(" " * self.width,
-                                        self._x + self._offset,
-                                        self._y + i,
-                                        colour,
-                                        attr,
-                                        background)
-
-        # Don't bother with anything else if there are no options to render.
-        if len(self._options) <= 0:
-            return
-
-        # Decide whether we need to show or hide the scroll bar and adjust width accordingly.
-        if self._add_scroll_bar:
-            self._add_or_remove_scrollbar(width, height, 0)
-        if self._scroll_bar:
-            width -= 1
-
-        # Render visible portion of the text.
-        y_offset = 0
-        if self._centre:
-            # Always make selected text the centre - not very compatible with scroll bars, but
-            # there's not much else I can do here.
-            self._start_line = self._line - (height // 2)
-        start_line = self._start_line
-        if self._start_line < 0:
-            y_offset = -self._start_line
-            start_line = 0
-        for i, (text, _) in enumerate(self._options):
-            if start_line <= i < start_line + height - y_offset:
-                colour, attr, background = self._pick_colours("field", i == self._line)
-                paint_text = text
-                if self.string_len(str(text)) > width:
-                    paint_text, truncated = _enforce_width_ext(
-                        text[self._start_char:], width, self._frame.canvas.unicode_aware)
-                    if truncated:
-                        paint_text = paint_text[:-3] + "..."
-                paint_text += " " * (width - self.string_len(str(paint_text)))
-                self._frame.canvas.paint(
-                    str(paint_text),
-                    self._x + self._offset,
-                    self._y + y_offset + i - start_line,
-                    colour,
-                    attr,
-                    background,
-                    colour_map=paint_text.colour_map if hasattr(paint_text, "colour_map") else None)
-
-        # And finally draw any scroll bar.
-        if self._scroll_bar:
-            self._scroll_bar.update()
-
-    def _find_option(self, search_value: str) -> Optional[int]:
-        for text, value in self._options:
-            if text.startswith(search_value):
-                return value
-        return None
 
     def _max_len(self) -> int:
         """
         Max length of any entry in the options.
         """
-        return max(len(x[0]) for x in self._options)
+        pass
 
     def _parse_option(self, option: str) -> ColouredText:
         """
@@ -132,11 +67,7 @@ class ListBox(_BaseListBox):
         :param option: the option to parse
         :returns: the option parsed and converted to ColouredText.
         """
-        assert self._parser
-        try:
-            return ColouredText(option.raw_text, self._parser)  # type: ignore
-        except AttributeError:
-            return ColouredText(option, self._parser)
+        pass
 
     @property
     def options(self):
@@ -145,10 +76,5 @@ class ListBox(_BaseListBox):
 
         This is a list of tuples (<human readable string>, <internal value>).
         """
-        return self._options
+        pass
 
-    @options.setter
-    def options(self, new_value):
-        # Set net list of options and then force an update to the current value to align with the new options.
-        self._options = self._parse_options(new_value)
-        self.value = self._value

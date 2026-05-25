@@ -21,29 +21,16 @@ class VerticalDivider(Widget):
         super().__init__(None, tab_stop=False)
         self._required_height = height
 
-    def process_event(self, event: Optional[Event]) -> Optional[Event]:
-        return event
 
-    def update(self, frame_no: int):
-        assert self._frame
-        (color, attr, background) = self._frame.palette["borders"]
-        vert = "│" if self._frame.canvas.unicode_aware else "|"
-        for i in range(self._h):
-            self._frame.canvas.print_at(vert, self._x, self._y + i, color, attr, background)
 
     def reset(self):
         pass
 
-    def required_height(self, offset: int, width: int) -> int:
-        return self._required_height
 
     @property
     def value(self) -> None:
         """
         The current value for this VerticalDivider.
         """
-        return None
+        pass
 
-    @value.setter
-    def value(self, new_value):
-        self._value = new_value

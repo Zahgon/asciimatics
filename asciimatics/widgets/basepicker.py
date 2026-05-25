@@ -39,40 +39,12 @@ class _BasePicker(Widget, metaclass=ABCMeta):
     def reset(self):
         pass
 
-    def process_event(self, event: Optional[Event]) -> Optional[Event]:
-        if event is not None:
-            # Handle key or mouse selection events - e.g. click on widget or Enter.
-            if isinstance(event, KeyboardEvent):
-                if event.key_code in [Screen.ctrl("M"), Screen.ctrl("J"), ord(" ")]:
-                    event = None
-            elif isinstance(event, MouseEvent):
-                if event.buttons != 0:
-                    if self.is_mouse_over(event, include_label=False):
-                        event = None
 
-            # Create the pop-up if needed
-            if event is None:
-                assert self.frame and self.frame.scene
-                self._child = self._popup(self)
-                assert self._child
-                self.frame.scene.add_effect(self._child)
-
-        return event
-
-    def required_height(self, offset: int, width: int):
-        return 1
 
     @property
     def value(self):
         """
         The current selected time.
         """
-        return self._value
+        pass
 
-    @value.setter
-    def value(self, new_value):
-        # Only trigger the notification after we've changed the value.
-        old_value = self._value
-        self._value = new_value
-        if old_value != self._value and self._on_change:
-            self._on_change()

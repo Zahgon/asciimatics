@@ -69,8 +69,7 @@ class Effect(metaclass=ABCMeta):
 
         :param frame_no: The index of the frame being generated.
         """
-        if (frame_no >= self._start_frame and (self._stop_frame == 0 or frame_no < self._stop_frame)):
-            self._update(frame_no)
+        pass
 
     def register_scene(self, scene: Scene):
         """
@@ -78,7 +77,7 @@ class Effect(metaclass=ABCMeta):
 
         :param scene: The Scene to be registered
         """
-        self._scene = scene
+        pass
 
     @abstractmethod
     def reset(self):
@@ -107,18 +106,15 @@ class Effect(metaclass=ABCMeta):
         """
         The number of frames before this Effect should be deleted.
         """
-        return self._delete_count
+        pass
 
-    @delete_count.setter
-    def delete_count(self, value):
-        self._delete_count = value
 
     @property
     def screen(self) -> Screen:
         """
         The Screen that will render this Effect.
         """
-        return self._screen
+        pass
 
     @property
     def frame_update_count(self):
@@ -132,7 +128,7 @@ class Effect(metaclass=ABCMeta):
         A value of 0 means refreshes are not required beyond a response to an
         input event.  It defaults to 1 for all Effects.
         """
-        return 1
+        pass
 
     @property
     def safe_to_default_unhandled_input(self):
@@ -143,14 +139,14 @@ class Effect(metaclass=ABCMeta):
         A value of False means that asciimatics should not use the default
         handler.  This is typically the case for Frames.
         """
-        return True
+        pass
 
     @property
     def scene(self) -> Optional[Scene]:
         """
         The Scene that owns this Effect.
         """
-        return self._scene
+        pass
 
     def process_event(self, event: Event) -> Optional[Event]:
         """
@@ -160,7 +156,7 @@ class Effect(metaclass=ABCMeta):
         :returns: None if the Effect processed the event, else the original
                   event.
         """
-        return event
+        pass
 
 
 class Scroll(Effect):
@@ -181,17 +177,8 @@ class Scroll(Effect):
         self._rate = rate
         self._last_frame = 0
 
-    def reset(self):
-        self._last_frame = 0
 
-    def _update(self, frame_no: int):
-        if (frame_no - self._last_frame) >= self._rate:
-            self._screen.scroll()
-            self._last_frame = frame_no
 
-    @property
-    def stop_frame(self):
-        return 0
 
 
 class Cycle(Effect):
@@ -214,24 +201,8 @@ class Cycle(Effect):
         self._y = y
         self._colour = 0
 
-    def reset(self):
-        self._renderer.reset()
 
-    def _update(self, frame_no: int):
-        if frame_no % 2 == 0:
-            return
 
-        y = self._y
-        image, _ = self._renderer.rendered_text
-        for line in image:
-            if self._screen.is_visible(0, y):
-                self._screen.centre(line, y, self._colour)
-            y += 1
-        self._colour = (self._colour + 1) % 8
-
-    @property
-    def stop_frame(self):
-        return 0
 
 
 class BannerText(Effect):
@@ -264,33 +235,8 @@ class BannerText(Effect):
         self._text_pos = 0
         self._scr_pos = 0
 
-    def reset(self):
-        self._text_pos = 0
-        self._scr_pos = self._screen.width
-        self._renderer.reset()
 
-    def _update(self, frame_no: int):
-        if self._scr_pos == 0 and self._text_pos < self._renderer.max_width:
-            self._text_pos += 1
 
-        if self._scr_pos > 0:
-            self._scr_pos -= 1
-
-        image, colours = self._renderer.rendered_text
-        for (i, line) in enumerate(image):
-            line += " "
-            colours[i].append((self._colour, 2, self._bg))
-            end_pos = min(len(line), self._text_pos + self._screen.width - self._scr_pos)
-            self._screen.paint(line[self._text_pos:end_pos],
-                               self._scr_pos,
-                               self._y + i,
-                               self._colour,
-                               bg=self._bg,
-                               colour_map=colours[i][self._text_pos:end_pos])
-
-    @property
-    def stop_frame(self) -> int:
-        return self._start_frame + self._renderer.max_width + self._screen.width
 
 
 class Print(Effect):
@@ -342,35 +288,9 @@ class Print(Effect):
         self._speed = speed
         self._frame_no = 0
 
-    def reset(self):
-        self._renderer.reset()
 
-    def _update(self, frame_no: int):
-        self._frame_no = frame_no
-        if self._clear and \
-                (frame_no == self._stop_frame - 1) or (self._delete_count == 1):
-            for i in range(0, self._renderer.max_height):
-                self._screen.print_at(" " * self._renderer.max_width, self._x, self._y + i, bg=self._bg)
-        elif self._speed == 0 or frame_no % self._speed == 0:
-            image, colours = self._renderer.rendered_text
-            for (i, line) in enumerate(image):
-                self._screen.paint(line,
-                                   self._x,
-                                   self._y + i,
-                                   self._colour,
-                                   attr=self._attr,
-                                   bg=self._bg,
-                                   transparent=self._transparent,
-                                   colour_map=colours[i])
 
-    @property
-    def stop_frame(self) -> int:
-        return self._stop_frame
 
-    @property
-    def frame_update_count(self) -> int:
-        # Only demand update for next update frame.
-        return self._speed - (self._frame_no % self._speed) if self._speed > 0 else 1000000
 
 
 class Mirage(Effect):
@@ -394,31 +314,8 @@ class Mirage(Effect):
         self._colour = colour
         self._count = 0
 
-    def reset(self):
-        self._count = 0
-        self._renderer.reset()
 
-    def _update(self, frame_no: int):
-        if frame_no % 2 == 0:
-            return
 
-        y = self._y
-        image, colours = self._renderer.rendered_text
-        for i, line in enumerate(image):
-            if self._screen.is_visible(0, y):
-                x = (self._screen.width - len(line)) // 2
-                for j, c in enumerate(line):
-                    if c != " " and random() > 0.85:
-                        if colours[i][j][0] is not None:
-                            self._screen.print_at(c, x, y, colours[i][j][0], colours[i][j][1])
-                        else:
-                            self._screen.print_at(c, x, y, self._colour)
-                    x += 1
-            y += 1
-
-    @property
-    def stop_frame(self) -> int:
-        return self._stop_frame
 
 
 class _Star():
@@ -442,37 +339,13 @@ class _Star():
         Pick a random location for the star making sure it does
         not overwrite an existing piece of text.
         """
-        self._cycle = randint(0, len(self._star_chars))
-        (height, width) = self._screen.dimensions
-        while True:
-            self._x = randint(0, width - 1)
-            self._y = self._screen.start_line + randint(0, height - 1)
-            c = self._screen.get_from(self._x, self._y)
-            if c is not None and c[0] == 32:
-                break
-        self._old_char = " "
+        pass
 
     def update(self):
         """
         Draw the star.
         """
-        if not self._screen.is_visible(self._x, self._y):
-            self._respawn()
-
-        c = self._screen.get_from(self._x, self._y)
-        if c is not None and c[0] not in (ord(self._old_char), 32):
-            self._respawn()
-
-        self._cycle += 1
-        if self._cycle >= len(self._star_chars):
-            self._cycle = 0
-
-        new_char = self._star_chars[self._cycle]
-        if new_char == self._old_char:
-            return
-
-        self._screen.print_at(new_char, self._x, self._y)
-        self._old_char = new_char
+        pass
 
 
 class Stars(Effect):
@@ -497,16 +370,8 @@ class Stars(Effect):
         self._max = count
         self._stars: list[_Star] = []
 
-    def reset(self):
-        self._stars = [_Star(self._screen, self._pattern) for _ in range(self._max)]
 
-    def _update(self, frame_no: int):
-        for star in self._stars:
-            star.update()
 
-    @property
-    def stop_frame(self):
-        return 0
 
 
 class _Trail():
@@ -531,19 +396,7 @@ class _Trail():
         """
         Randomly create a new column once this one is finished.
         """
-        self._y += self._rate
-        self._life -= 1
-        if self._life <= 0:
-            self._clear = not self._clear if normal else True
-            self._rate = randint(1, 2)
-            if self._clear:
-                self._y = 0
-                self._life = self._screen.height // self._rate
-            else:
-                self._y = randint(0, self._screen.height // 2) - \
-                    self._screen.height // 4
-                self._life = \
-                    randint(1, self._screen.height - self._y) // self._rate
+        pass
 
     def update(self, reseed: bool):
         """
@@ -551,23 +404,7 @@ class _Trail():
 
         :param reseed: Whether we are in the normal reseed cycle or not.
         """
-        if self._clear:
-            for i in range(0, 3):
-                self._screen.print_at(" ", self._x, self._screen.start_line + self._y + i)
-            self._maybe_reseed(reseed)
-        else:
-            for i in range(0, 3):
-                self._screen.print_at(chr(randint(32, 126)),
-                                      self._x,
-                                      self._screen.start_line + self._y + i,
-                                      Screen.COLOUR_GREEN)
-            for i in range(4, 6):
-                self._screen.print_at(chr(randint(32, 126)),
-                                      self._x,
-                                      self._screen.start_line + self._y + i,
-                                      Screen.COLOUR_GREEN,
-                                      Screen.A_BOLD)
-            self._maybe_reseed(reseed)
+        pass
 
 
 class Matrix(Effect):
@@ -584,17 +421,8 @@ class Matrix(Effect):
         super().__init__(screen, **kwargs)
         self._chars: list[_Trail] = []
 
-    def reset(self):
-        self._chars = [_Trail(self._screen, x) for x in range(self._screen.width)]
 
-    def _update(self, frame_no: int):
-        if frame_no % 2 == 0:
-            for char in self._chars:
-                char.update((self._stop_frame == 0) or (self._stop_frame - frame_no > 100))
 
-    @property
-    def stop_frame(self) -> int:
-        return self._stop_frame
 
 
 class Wipe(Effect):
@@ -613,18 +441,8 @@ class Wipe(Effect):
         self._bg = bg
         self._y = 0
 
-    def reset(self):
-        self._y = 0
 
-    def _update(self, frame_no: int):
-        if frame_no % 2 == 0:
-            if self._screen.is_visible(0, self._y):
-                self._screen.print_at(" " * self._screen.width, 0, self._y, bg=self._bg)
-            self._y += 1
 
-    @property
-    def stop_frame(self) -> int:
-        return self._stop_frame
 
 
 class Sprite(Effect):
@@ -671,23 +489,13 @@ class Sprite(Effect):
         self._speed = speed
         self.reset()
 
-    def reset(self):
-        self._dir_count = 0
-        self._dir_x = 0
-        self._dir_y = 0
-        self._old_x = 0
-        self._old_y = 0
-        self._old_direction = None
-        self._path.reset()
-        for _, renderer in self._renderer_dict.items():
-            renderer.reset()
 
     def last_position(self) -> Tuple[int, int, int, int]:
         """
         Returns the last position of this Sprite as a tuple
         (x, y, width, height).
         """
-        return self._old_x, self._old_y, self._old_width, self._old_height
+        pass
 
     def overlaps(self, other: "Sprite", use_new_pos: bool = False):
         """
@@ -698,82 +506,10 @@ class Sprite(Effect):
             update).  Defaults to False.
         :returns: True if the two Sprites overlap.
         """
-        (x, y) = self._path.next_pos() if use_new_pos else (self._old_x, self._old_y)
-        w = self._old_width
-        h = self._old_height
+        pass
 
-        x2, y2, w2, h2 = other.last_position()
 
-        if ((x > x2 + w2 - 1) or (x2 > x + w - 1) or (y > y2 + h2 - 1) or (y2 > y + h - 1)):
-            return False
-        else:
-            return True
 
-    def _update(self, frame_no: int):
-        if self._speed == 0 or frame_no % self._speed == 0:
-            # Blank out the old sprite if moved.
-            if (self._clear and self._old_x is not None and self._old_y is not None):
-                for i in range(0, self._old_height):
-                    self._screen.print_at(" " * self._old_width, self._old_x, self._old_y + i, 0)
-
-            # Don't draw a new one if we're about to stop the Sprite.
-            if self._delete_count is not None and self._delete_count <= 2:
-                return
-
-            # Figure out the direction of the sprite, if enough time has
-            # elapsed.
-            (x, y) = self._path.next_pos()
-            if self._dir_count % 3 == 0:
-                direction = None
-                if self._old_direction is not None:
-                    dx = (x - self._dir_x) // 2
-                    dy = y - self._dir_y
-                    if dx * dx > dy * dy:
-                        direction = "left" if dx < 0 else "right"
-                    elif dx == 0 and dy == 0:
-                        direction = "default"
-                    else:
-                        direction = "up" if dy < 0 else "down"
-                self._dir_x = x
-                self._dir_y = y
-            else:
-                direction = self._old_direction
-            self._dir_count += 1
-
-            # If no data - pick the default
-            if direction not in self._renderer_dict:
-                direction = "default"
-
-            # Now we've done the directions, centre the sprite on the path.
-            x -= self._renderer_dict[direction].max_width // 2
-            y -= self._renderer_dict[direction].max_height // 2
-
-            # Update the path index for the sprite if needed.
-            if self._path.is_finished():
-                self._path.reset()
-
-            # Draw the new sprite.
-            # self._screen.print_at(str(x)+","+str(y)+" ", 0, 0)
-            image, colours = self._renderer_dict[direction].rendered_text
-            for (i, line) in enumerate(image):
-                self._screen.paint(line, x, y + i, self._colour, colour_map=colours[i])
-
-            # Remember what we need to clear up next frame.
-            self._old_width = self._renderer_dict[direction].max_width
-            self._old_height = self._renderer_dict[direction].max_height
-            self._old_direction = direction
-            self._old_x = x
-            self._old_y = y
-
-    @property
-    def stop_frame(self) -> int:
-        return self._stop_frame
-
-    def process_event(self, event: Event) -> Optional[Event]:
-        if isinstance(self._path, DynamicPath):
-            return self._path.process_event(event)
-        else:
-            return event
 
 
 class _Flake():
@@ -799,10 +535,7 @@ class _Flake():
         """
         Randomly create a new snowflake once this one is finished.
         """
-        self._char = choice(self._snow_chars)
-        self._rate = randint(1, 3)
-        self._x = randint(0, self._screen.width - 1)
-        self._y = self._screen.start_line + randint(0, self._rate)
+        pass
 
     def update(self, reseed: bool):
         """
@@ -810,30 +543,7 @@ class _Flake():
 
         :param reseed: Whether we are in the normal reseed cycle or not.
         """
-        self._screen.print_at(" ", self._x, self._y)
-        cell = None
-        for _ in range(self._rate):
-            self._y += 1
-            cell = self._screen.get_from(self._x, self._y)
-            if cell is None or cell[0] != 32:
-                break
-
-        if ((cell is not None and cell[0] in [ord(x) for x in self._snow_chars + " "])
-                and (self._y < self._screen.start_line + self._screen.height)):
-            self._screen.print_at(self._char, self._x, self._y)
-        else:
-            self._y = min(self._y, self._screen.start_line + self._screen.height)
-
-            drift_index = -1
-            if cell:
-                drift_index = self._drift_chars.find(chr(cell[0]))
-            if 0 <= drift_index < len(self._drift_chars) - 1:
-                drift_char = self._drift_chars[drift_index + 1]
-                self._screen.print_at(drift_char, self._x, self._y)
-            else:
-                self._screen.print_at(",", self._x, self._y - 1)
-            if reseed:
-                self._reseed()
+        pass
 
 
 class Snow(Effect):
@@ -850,21 +560,8 @@ class Snow(Effect):
         super().__init__(screen, **kwargs)
         self._chars: list[_Flake] = []
 
-    def reset(self):
-        # Make the snow start falling one flake at a time.
-        self._chars = []
 
-    def _update(self, frame_no: int):
-        if frame_no % 3 == 0:
-            if len(self._chars) < self._screen.width // 3:
-                self._chars.append(_Flake(self._screen))
 
-            for char in self._chars:
-                char.update((self._stop_frame == 0) or (self._stop_frame - frame_no > 100))
-
-    @property
-    def stop_frame(self) -> int:
-        return self._stop_frame
 
 
 class Clock(Effect):
@@ -892,65 +589,8 @@ class Clock(Effect):
     def reset(self):
         pass
 
-    def _update(self, frame_no: int):
-        # Helper functions to map various time elements
-        def _hour_pos(t):
-            return (t.tm_hour + t.tm_min / 60) * pi / 6
 
-        def _min_pos(t):
-            return t.tm_min * pi / 30
 
-        def _sec_pos(t):
-            return t.tm_sec * pi / 30
-
-        # Clear old hands
-        if self._old_time is not None:
-            ot = self._old_time
-            self._screen.move(self._x, self._y)
-            self._screen.draw(self._x + (self._r * sin(_hour_pos(ot))),
-                              self._y - (self._r * cos(_hour_pos(ot)) / 2),
-                              char=" ",
-                              bg=self._bg)
-            self._screen.move(self._x, self._y)
-            self._screen.draw(self._x + (self._r * sin(_min_pos(ot)) * 2),
-                              self._y - (self._r * cos(_min_pos(ot))),
-                              char=" ",
-                              bg=self._bg)
-            self._screen.move(self._x, self._y)
-            self._screen.draw(self._x + (self._r * sin(_sec_pos(ot)) * 2),
-                              self._y - (self._r * cos(_sec_pos(ot))),
-                              char=" ",
-                              bg=self._bg)
-
-        # Draw new ones
-        new_time = datetime.datetime.now().timetuple()
-        self._screen.move(self._x, self._y)
-        self._screen.draw(self._x + (self._r * sin(_hour_pos(new_time))),
-                          self._y - (self._r * cos(_hour_pos(new_time)) / 2),
-                          colour=Screen.COLOUR_WHITE,
-                          bg=self._bg)
-        self._screen.move(self._x, self._y)
-        self._screen.draw(self._x + (self._r * sin(_min_pos(new_time)) * 2),
-                          self._y - (self._r * cos(_min_pos(new_time))),
-                          colour=Screen.COLOUR_WHITE,
-                          bg=self._bg)
-        self._screen.move(self._x, self._y)
-        self._screen.draw(self._x + (self._r * sin(_sec_pos(new_time)) * 2),
-                          self._y - (self._r * cos(_sec_pos(new_time))),
-                          colour=Screen.COLOUR_CYAN,
-                          bg=self._bg,
-                          thin=True)
-        self._screen.print_at("o", self._x, self._y, Screen.COLOUR_YELLOW, Screen.A_BOLD, bg=self._bg)
-        self._old_time = new_time
-
-    @property
-    def stop_frame(self) -> int:
-        return self._stop_frame
-
-    @property
-    def frame_update_count(self):
-        # Only need to update once a second
-        return 20
 
 
 class Cog(Effect):
@@ -989,33 +629,7 @@ class Cog(Effect):
     def reset(self):
         pass
 
-    def _update(self, frame_no: int):
-        # Rate limit the animation
-        if frame_no % self._rate != 0:
-            return
 
-        # Function to plot.
-        def f(p):
-            return self._x + (self._radius * 2 - (6 * (p // 4 % 2))) * sin((self._old_frame + p) * pi / 40)
-
-        def g(p):
-            return self._y + (self._radius - (3 * (p // 4 % 2))) * cos((self._old_frame + p) * pi / 40)
-
-        # Clear old wave.
-        if self._old_frame != 0:
-            self._screen.move(f(0), g(0))
-            for x in range(81):
-                self._screen.draw(f(x), g(x), char=" ")
-
-        # Draw new one
-        self._old_frame += self._direction
-        self._screen.move(f(0), g(0))
-        for x in range(81):
-            self._screen.draw(f(x), g(x), colour=self._colour)
-
-    @property
-    def stop_frame(self) -> int:
-        return self._stop_frame
 
 
 class RandomNoise(Effect):
@@ -1039,45 +653,8 @@ class RandomNoise(Effect):
         self._step = 0.0
         self._jitter = jitter
 
-    def reset(self):
-        self._strength = 0.0
-        self._step = -0.01
-        if self._signal:
-            self._signal.reset()
 
-    def _update(self, frame_no: int):
-        if self._signal:
-            start_x = int((self._screen.width - self._signal.max_width) // 2)
-            start_y = int((self._screen.height - self._signal.max_height) // 2)
-            text, colours = self._signal.rendered_text
-        else:
-            start_x = start_y = 0
-            text, colours = [""], []
 
-        for y in range(self._screen.height):
-            if self._strength < 1.0:
-                jitter = int(self._jitter - self._jitter * self._strength)
-                offset = jitter - 2 * randint(0, jitter)
-            else:
-                offset = 0
-            for x in range(self._screen.width):
-                ix = x - start_x
-                iy = y - start_y
-                if (self._signal and random() <= self._strength and x >= start_x and y >= start_y
-                        and iy < len(text) and 0 <= ix < len(text[iy])):
-                    self._screen.paint(text[iy][ix], x + offset, y, colour_map=[colours[iy][ix]])
-                else:
-                    if random() < 0.2:
-                        self._screen.print_at(chr(randint(33, 126)), x, y)
-
-        # Tune the signal
-        self._strength += self._step
-        if self._strength >= 1.25 or self._strength <= -0.5:
-            self._step = -self._step
-
-    @property
-    def stop_frame(self) -> int:
-        return self._stop_frame
 
 
 class Julia(Effect):
@@ -1142,38 +719,7 @@ class Julia(Effect):
     def reset(self):
         pass
 
-    def _update(self, frame_no: int):
-        # Draw the new image to the required block.
-        c = complex(self._c[0], self._c[1])
-        sx = self._centre[0] - (self._size[0] / 2.0)
-        sy = self._centre[1] - (self._size[1] / 2.0)
-        for y in range(self._height):
-            for x in range(self._width):
-                z = complex(sx + self._size[0] * (x / self._width), sy + self._size[1] * (y / self._height))
-                n = len(self._256_palette)
-                while abs(z) < 10 and n >= 1:
-                    z = z**2 + c
-                    n -= 1
-                colour = \
-                    self._256_palette[
-                        n - 1] if self._screen.colours >= 256 else 7
-                self._screen.print_at(self._greyscale[n - 1], x, y, colour)
 
-        # Zoom
-        self._size = [i * self._scale for i in self._size]
-        area = self._size[0] * self._size[1]
-        if area <= 4.0 or area >= 16:
-            self._scale = 1.0 / self._scale
-
-        # Rotate
-        self._c = [
-            self._c[0] * cos(pi / 180) - self._c[1] * sin(pi / 180),
-            self._c[0] * sin(pi / 180) + self._c[1] * cos(pi / 180)
-        ]
-
-    @property
-    def stop_frame(self) -> int:
-        return self._stop_frame
 
 
 class Background(Effect):
@@ -1195,13 +741,5 @@ class Background(Effect):
     def reset(self):
         pass
 
-    def _update(self, frame_no: int):
-        self._screen.clear_buffer(7, 0, self._bg)
 
-    @property
-    def frame_update_count(self):
-        return 1000000
 
-    @property
-    def stop_frame(self) -> int:
-        return self._stop_frame

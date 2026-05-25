@@ -53,26 +53,7 @@ class _ScrollBar():
         """
         Draw the scroll bar.
         """
-        # Sort out chars
-        cursor = "█" if self._canvas.unicode_aware else "O"
-        back = "░" if self._canvas.unicode_aware else "|"
-
-        # Now draw...
-        try:
-            sb_pos = self._get_pos()
-            sb_pos = min(1, max(0, sb_pos))
-            sb_pos = max(int(self._height * sb_pos) - 1, 0)
-        except ZeroDivisionError:
-            sb_pos = 0
-        (colour, attr, bg) = self.palette["scroll"]
-        y = self._canvas.start_line if self._absolute else 0
-        for dy in range(self._height):
-            self._canvas.print_at(cursor if dy == sb_pos else back,
-                                  self._x,
-                                  y + self._y + dy,
-                                  colour,
-                                  attr,
-                                  bg)
+        pass
 
     def is_mouse_over(self, event: MouseEvent) -> bool:
         """
@@ -82,7 +63,7 @@ class _ScrollBar():
 
         :returns: True if the mouse event is over the scroll bar.
         """
-        return event.x == self._x and self._y <= event.y < self._y + self._height
+        pass
 
     def process_event(self, event: MouseEvent) -> bool:
         """
@@ -92,13 +73,4 @@ class _ScrollBar():
 
         :returns: True if the scroll bar handled the event.
         """
-        # Convert into absolute coordinates if needed.
-        new_event = event
-        if self._absolute:
-            new_event.y -= self._canvas.start_line
-
-        # Process event if needed.
-        if self.is_mouse_over(new_event) and event.buttons != 0:
-            self._set_pos((new_event.y - self._y) / (self._height - 1))
-            return True
-        return False
+        pass

@@ -72,87 +72,6 @@ class _BaseListBox(Widget, metaclass=ABCMeta):
     def reset(self):
         pass
 
-    def process_event(self, event: Optional[Event]) -> Optional[Event]:
-        if isinstance(event, KeyboardEvent):
-            if len(self._options) > 0 and event.key_code == Screen.KEY_UP:
-                # Move up one line in text - use value to trigger on_select.
-                self._line = max(0, self._line - 1)
-                self.value = self._options[self._line][1]
-            elif len(self._options) > 0 and event.key_code == Screen.KEY_DOWN:
-                # Move down one line in text - use value to trigger on_select.
-                self._line = min(len(self._options) - 1, self._line + 1)
-                self.value = self._options[self._line][1]
-            elif len(self._options) > 0 and event.key_code == Screen.KEY_HOME:
-                # Go to start of text
-                self._start_char = 0
-            elif len(self._options) > 0 and event.key_code == Screen.KEY_END:
-                # Go to end of text
-                self._start_char = self._max_len() - 1
-            elif len(self._options) > 0 and event.key_code == Screen.KEY_LEFT:
-                # Scroll left
-                self._start_char = max(0, self._start_char - 1)
-            elif len(self._options) > 0 and event.key_code == Screen.KEY_RIGHT:
-                # Scroll right
-                self._start_char = min(self._max_len() - 1, self._start_char + 1)
-            elif len(self._options) > 0 and event.key_code == Screen.KEY_PAGE_UP:
-                # Move up one page.
-                self._line = max(0, self._line - self._h + (1 if self._titles else 0))
-                self.value = self._options[self._line][1]
-            elif len(self._options) > 0 and event.key_code == Screen.KEY_PAGE_DOWN:
-                # Move down one page.
-                self._line = min(len(self._options) - 1, self._line + self._h - (1 if self._titles else 0))
-                self.value = self._options[self._line][1]
-            elif event.key_code in [Screen.ctrl("m"), Screen.ctrl("j")]:
-                # Fire select callback.
-                if self._on_select:
-                    self._on_select()
-            elif event.key_code > 0:
-                # Treat any other normal press as a search
-                now = datetime.now()
-                if now - self._last_search >= timedelta(seconds=1):
-                    self._search = ""
-                self._search += chr(event.key_code)
-                self._last_search = now
-
-                # If we find a new match for the search string, update the list selection
-                new_value = self._find_option(self._search)
-                if new_value is not None:
-                    self.value = new_value
-            else:
-                return event
-        elif isinstance(event, MouseEvent):
-            # Mouse event - adjust for scroll bar as needed.
-            if event.buttons != 0:
-                # Check for normal widget.
-                if (len(self._options) > 0 and self.is_mouse_over(
-                        event, include_label=False, width_modifier=1 if self._scroll_bar else 0)):
-                    # Figure out selected line
-                    new_line = event.y - self._y + self._start_line
-                    if self._titles:
-                        new_line -= 1
-                    new_line = min(new_line, len(self._options) - 1)
-
-                    # Update selection and fire select callback if needed.
-                    if new_line >= 0:
-                        self._line = new_line
-                        self.value = self._options[self._line][1]
-                        if event.buttons & MouseEvent.DOUBLE_CLICK != 0 and self._on_select:
-                            self._on_select()
-                    return None
-
-                # Check for scroll bar interactions:
-                if self._scroll_bar:
-                    if self._scroll_bar.process_event(event):
-                        return None
-
-            # Ignore other mouse events.
-            return event
-        else:
-            # Ignore other events
-            return event
-
-        # If we got here, we processed the event - swallow it.
-        return None
 
     def _add_or_remove_scrollbar(self, width: int, height: int, dy: int):
         """
@@ -162,34 +81,19 @@ class _BaseListBox(Widget, metaclass=ABCMeta):
         :param height: Height of the Listbox.
         :param dy: Vertical offset from top of widget.
         """
-        assert self._frame is not None
-        if self._scroll_bar is None and len(self._options) > height:
-            self._scroll_bar = _ScrollBar(self._frame.canvas,
-                                          self._frame.palette,
-                                          self._x + width - 1,
-                                          self._y + dy,
-                                          height,
-                                          self._get_pos,
-                                          self._set_pos)
-        elif self._scroll_bar is not None and len(self._options) <= height:
-            self._scroll_bar = None
+        pass
 
     def _get_pos(self) -> float:
         """
         Get current position for scroll bar.
         """
-        if self._h >= len(self._options):
-            return 0
-        return self._start_line / (len(self._options) - self._h)
+        pass
 
     def _set_pos(self, pos: float):
         """
         Set current position for scroll bar.
         """
-        if self._h < len(self._options):
-            pos *= len(self._options) - self._h
-            pos = int(round(max(0, pos), 0))
-            self._start_line = pos
+        pass
 
     @abstractmethod
     def _find_option(self, search_value):
@@ -200,52 +104,22 @@ class _BaseListBox(Widget, metaclass=ABCMeta):
         :return: The value of the matching option (or None if nothing matches).
         """
 
-    def required_height(self, offset: int, width: int) -> int:
-        return self._required_height
 
     @property
     def start_line(self):
         """
         The line that will be drawn at the top of the visible section of this list.
         """
-        return self._start_line
+        pass
 
-    @start_line.setter
-    def start_line(self, new_value):
-        if 0 <= new_value < len(self._options):
-            self._start_line = new_value
 
     @property
     def value(self):
         """
         The current value for this list box.
         """
-        return self._value
+        pass
 
-    @value.setter
-    def value(self, new_value):
-        # Only trigger change notification after we've changed selection
-        old_value = self._value
-        self._value = new_value
-        for i, [_, value] in enumerate(self._options):
-            if value == new_value:
-                self._line = i
-                break
-        else:
-            # No matching value - pick a default.
-            if len(self._options) > 0:
-                self._line = 0
-                self._value = self._options[self._line][1]
-            else:
-                self._line = -1
-                self._value = None
-        if self._validator:
-            self._is_valid = self._validator(self._value)
-        if old_value != self._value and self._on_change:
-            self._on_change()
-
-        # Fix up the start line now that we've explicitly set a new value.
-        self._start_line = max(0, self._line - self._h + 1, min(self._start_line, self._line))
 
     def _parse_options(self, options: Union[List[Tuple[str, int]], List[Tuple[List[str], int]]]) -> List[Any]:
         """
@@ -254,12 +128,7 @@ class _BaseListBox(Widget, metaclass=ABCMeta):
         :param options: the options list to parse
         :returns: the options list parsed and converted to ColouredText as needed.
         """
-        if self._parser:
-            parsed_value = []
-            for option in options:
-                parsed_value.append((self._parse_option(option[0]), option[1]))
-            return parsed_value
-        return options
+        pass
 
     @abstractmethod
     def _max_len(self):

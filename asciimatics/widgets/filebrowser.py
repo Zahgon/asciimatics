@@ -48,34 +48,14 @@ class FileBrowser(MultiColumnListBox):
         self._initialized = False
         self._file_filter = None if file_filter is None else re_compile(file_filter)
 
-    def update(self, frame_no: int):
-        # Defer initial population until we first display the widget in order to avoid race
-        # conditions in the Frame that may be using this widget.
-        if not self._initialized:
-            self._populate_list(self._root)
-            self._initialized = True
-        super().update(frame_no)
 
     def _on_selection(self):
         """
         Internal function to handle directory traversal or bubble notifications up to user of the
         Widget as needed.
         """
-        if self.value and os.path.isdir(self.value):
-            self._populate_list(self.value)
-        elif self._external_notification:
-            self._external_notification()
+        pass
 
-    def clone(self, new_widget):
-        # Copy the data into the new widget.  Notes:
-        # 1) I don't really want to expose these methods, so am living with the protected access.
-        # 2) I need to populate the list and then assign the values to ensure that we get the
-        #    right selection on re-sizing.
-        # pylint: disable=protected-access
-        new_widget._populate_list(self._root)
-        new_widget._start_line = self._start_line
-        new_widget._root = self._root
-        new_widget.value = self.value
 
     def _populate_list(self, value: str):
         """
@@ -83,81 +63,4 @@ class FileBrowser(MultiColumnListBox):
 
         :param value: The new value to use.
         """
-        # Nothing to do if the value is rubbish.
-        if value is None:
-            return
-
-        # Stop any recursion - no more returns from here to end of fn please!
-        if self._in_update:
-            return
-        self._in_update = True
-
-        # We need to update the tree view.
-        self._root = os.path.abspath(value if os.path.isdir(value) else os.path.dirname(value))
-
-        # The absolute expansion of "/" or "\" is the root of the disk, so is a cross-platform
-        # way of spotting when to insert ".." or not.
-        tree_view = []
-        if len(self._root) > len(os.path.abspath(os.sep)):
-            tree_view.append((["|-+ .."], os.path.abspath(os.path.join(self._root, ".."))))
-
-        tree_dirs: list[tuple[list[str], str]] = []
-        tree_files: list[tuple[list[str], str]] = []
-        try:
-            files = os.listdir(self._root)
-        except OSError:
-            # Can fail on Windows due to access permissions
-            files = []
-        for my_file in files:
-            full_path = os.path.join(self._root, my_file)
-            try:
-                details = os.lstat(full_path)
-            except OSError:
-                # Can happen on Windows due to access permissions
-                details = os.stat_result([0] * 10)
-            name = f"|-- {my_file}"
-            tree = tree_files
-            if os.path.isdir(full_path):
-                tree = tree_dirs
-                if os.path.islink(full_path):
-                    # Show links separately for directories
-                    real_path = os.path.realpath(full_path)
-                    name = f"|-+ {my_file} -> {real_path}"
-                else:
-                    name = f"|-+ {my_file}"
-            elif self._file_filter and not self._file_filter.match(my_file):
-                # Skip files that don't match the filter (if present)
-                continue
-            elif os.path.islink(full_path):
-                # Check if link target exists and if it does, show statistics of the
-                # linked file, otherwise just display the link
-                try:
-                    real_path = os.path.realpath(full_path)
-                except OSError:
-                    # Can fail on Linux prof file system.
-                    real_path = None
-                if real_path and os.path.exists(real_path):
-                    details = os.stat(real_path)
-                    name = f"|-- {my_file} -> {real_path}"
-                else:
-                    # Both broken directory and file links fall to this case.
-                    # Actually using the files will cause a FileNotFound exception
-                    name = f"|-- {my_file} -> {real_path}"
-
-            # Normalize names for MacOS and then add to the list.
-            tree.append(([
-                unicodedata.normalize("NFC", name),
-                readable_mem(details.st_size),
-                readable_timestamp(details.st_mtime)
-            ],
-                         full_path))
-
-        tree_view.extend(sorted(tree_dirs))
-        tree_view.extend(sorted(tree_files))
-
-        self.options = tree_view
-        if self._titles:
-            self._titles[0] = self._root
-
-        # We're out of the function - unset recursion flag.
-        self._in_update = False
+        pass

@@ -69,23 +69,13 @@ class _DoubleBuffer():
         :param w: Optional width of the box.
         :param h: Optional height of the box.
         """
-        width: int = self._width if w is None else w
-        height: int = self._height if h is None else h
-        width = max(0, min(self._width - x, width))
-        height = max(0, min(self._height - y, height))
-        line = [(" ", fg, attr, bg, 1) for _ in range(width)]
-        if x == 0 and y == 0 and w is None and h is None:
-            self._double_buffer = [line[:] for _ in range(height)]
-        else:
-            for i in range(y, y + height):
-                self._double_buffer[i][x:x + width] = line[:]
+        pass
 
     def invalidate(self):
         """
         Invalidate the screen buffer to force a full refresh.
         """
-        line = [(None, None, None, None, 1) for _ in range(self._width)]
-        self._screen_buffer = [line[:] for _ in range(self._height)]
+        pass
 
     def get(self, x: int, y: int) -> Tuple[str, Optional[int], Optional[int], Optional[int], Optional[int]]:
         """
@@ -96,7 +86,7 @@ class _DoubleBuffer():
 
         :return: A 5-tuple of (unicode, foreground, attributes, background, width).
         """
-        return self._double_buffer[y][x]
+        pass
 
     def set(self,
             x: int,
@@ -109,7 +99,7 @@ class _DoubleBuffer():
         :param y: The row (y coord) of the character.
         :param value: A 5-tuple of (unicode, foreground, attributes, background, width).
         """
-        self._double_buffer[y][x] = value
+        pass
 
     def set_slice(self,
                   x: slice,
@@ -122,18 +112,13 @@ class _DoubleBuffer():
         :param y: The row (y coord) of the character.
         :param value: A list of 5-tuples of (unicode, foreground, attributes, background, width).
         """
-        self._double_buffer[y][x] = value
+        pass
 
     def deltas(self, start: int, height: int) -> Iterator[Tuple[int, int]]:
         """
         Return a list-like (i.e. iterable) object of (y, x) tuples
         """
-        for y in range(start, min(start + height, self._height)):
-            for x in range(self._width):
-                old_cell = self._screen_buffer[y][x]
-                new_cell = self._double_buffer[y][x]
-                if old_cell != new_cell:
-                    yield y, x
+        pass
 
     def scroll(self, lines: int):
         """
@@ -141,25 +126,7 @@ class _DoubleBuffer():
 
         :param lines: Number of lines to scroll.  Negative numbers move the buffer up.
         """
-        line = [(" ", Screen.COLOUR_WHITE, 0, 0, 1) for _ in range(self._width)]
-        if lines > 0:
-            # Limit to buffer size - this will just invalidate all the data
-            lines = min(lines, self._height)
-            for y in range(0, self._height - lines):
-                self._double_buffer[y] = self._double_buffer[y + lines]
-                self._screen_buffer[y] = self._screen_buffer[y + lines]
-            for y in range(self._height - lines, self._height):
-                self._double_buffer[y] = line[:]
-                self._screen_buffer[y] = line[:]
-        else:
-            # Limit to buffer size - this will just invalidate all the data
-            lines = max(lines, -self._height)
-            for y in range(self._height - 1, -lines - 1, -1):
-                self._double_buffer[y] = self._double_buffer[y + lines]
-                self._screen_buffer[y] = self._screen_buffer[y + lines]
-            for y in range(0, -lines):
-                self._double_buffer[y] = line[:]
-                self._screen_buffer[y] = line[:]
+        pass
 
     def block_transfer(self, buffer: "_DoubleBuffer", x: int, y: int):
         """
@@ -169,19 +136,7 @@ class _DoubleBuffer():
         :param x: The X origin for where to place it in this buffer
         :param y: The Y origin for where to place it in this buffer
         """
-        # Just copy the double-buffer cells - the real screen will sync on refresh.
-        block_min_x = max(0, x)
-        block_max_x = min(x + buffer.width, self._width)
-
-        # Check for trivial non-overlap
-        if block_min_x > block_max_x:
-            return
-
-        # Copy the available section
-        for by in range(0, self._height):
-            if y <= by < y + buffer.height:
-                self._double_buffer[by][block_min_x:block_max_x] = buffer.get_slice(
-                    block_min_x - x, by - y, block_max_x - block_min_x)
+        pass
 
     def get_slice(self, x: int, y: int,
                   width: int) -> List[Tuple[str, Optional[int], Optional[int], Optional[int], Optional[int]]]:
@@ -193,37 +148,29 @@ class _DoubleBuffer():
         :param width: The width of slice required
         :return: The slice of tuples from the current double-buffer
         """
-        return self._double_buffer[y][x:x + width]
+        pass
 
     def sync(self):
         """
         Synchronize the screen buffer with the double buffer.
         """
-        # We're copying an array of tuples, so only need to copy the 2-D array (as the tuples are immutable).
-        # This is way faster than a deep copy (which is INCREDIBLY slow).
-        self._screen_buffer = [row[:] for row in self._double_buffer]
+        pass
 
     @property
     def height(self) -> int:
         """
         The height of this buffer.
         """
-        return self._height
+        pass
 
     @property
     def width(self) -> int:
         """
         The width of this buffer.
         """
-        return self._width
+        pass
 
-    @property
-    def plain_image(self) -> List[str]:
-        return ["".join(x[0] for x in self.get_slice(0, y, self.width)) for y in range(self.height)]
 
-    @property
-    def colour_map(self) -> List[List[Tuple[Optional[int], Optional[int], Optional[int]]]]:
-        return [[x[1:4] for x in self.get_slice(0, y, self.width)] for y in range(self.height)]
 
 
 class _AbstractCanvas(metaclass=ABCMeta):
@@ -566,17 +513,13 @@ class _AbstractCanvas(metaclass=ABCMeta):
         :param w: Optional width of the box.
         :param h: Optional height of the box.
         """
-        self._buffer.clear(fg, attr, bg, x, y, w, h)
+        pass
 
     def reset(self):
         """
         Reset the internal buffers for the abstract canvas.
         """
-        # Reset our screen buffer
-        self._start_line = 0
-        self._x = self._y = 0
-        self._buffer = _DoubleBuffer(self._buffer_height, self.width)
-        self._reset()
+        pass
 
     def scroll(self, lines: int = 1):
         """
@@ -584,8 +527,7 @@ class _AbstractCanvas(metaclass=ABCMeta):
 
         :param lines: The number of lines to scroll.  Defaults to down by one.
         """
-        self._buffer.scroll(lines)
-        self._start_line += lines
+        pass
 
     def scroll_to(self, line: int):
         """
@@ -593,8 +535,7 @@ class _AbstractCanvas(metaclass=ABCMeta):
 
         :param line: The line to scroll to.
         """
-        self._buffer.scroll(line - self._start_line)
-        self._start_line = line
+        pass
 
     @abstractmethod
     def _reset(self):
@@ -618,12 +559,7 @@ class _AbstractCanvas(metaclass=ABCMeta):
         :return: A 4-tuple of (ascii code, foreground, attributes, background)
                  for the character at the location.
         """
-        # Convert to buffer coordinates
-        y -= self._start_line
-        if y < 0 or y >= self._buffer_height or x < 0 or x >= self.width:
-            return None
-        cell = self._buffer.get(x, y)
-        return ord(cell[0]), cell[1], cell[2], cell[3]
+        pass
 
     def print_at(self,
                  text: str,
@@ -648,64 +584,7 @@ class _AbstractCanvas(metaclass=ABCMeta):
         The colours and attributes are the COLOUR_xxx and A_yyy constants
         defined in the Screen class.
         """
-        # Convert to the logically visible window that our double-buffer provides
-        y -= self._start_line
-
-        # Trim text to the buffer vertically.  Don't trim horizontally as we don't know whether any
-        # of these characters are dual-width yet.  Handle it on the fly below...
-        if y < 0 or y >= self._buffer_height or x > self.width:
-            return
-
-        text = str(text)
-        if len(text) > 0:
-            if self._unicode_aware:
-                j = 0
-                for i, c in enumerate(text):
-                    # Handle under-run and overrun of double-width glyphs now.
-                    #
-                    # Note that wcwidth uses significant resources, so only call when we have a
-                    # unicode aware application.  The rest of the time assume ASCII.
-                    width = wcwidth(c) if self._unicode_aware and ord(c) >= 256 else 1
-                    if x + i + j < 0:
-                        x += (width - 1)
-                        continue
-                    if x + i + j + width > self.width:
-                        return
-
-                    # Handle modifier glyphs - just delete them for now.
-                    if width == 0:
-                        j -= 1
-                        continue
-
-                    # Now handle the update.
-                    if c != " " or not transparent:
-                        # Fix up orphaned double-width glyphs that we've just bisected.
-                        if x + i + j - 1 >= 0 and self._buffer.get(x + i + j - 1, y)[4] == 2:
-                            self._buffer.set(x + i + j - 1, y, ("x", 0, 0, 0, 1))
-
-                        self._buffer.set(x + i + j, y, (c, colour, attr, bg, width))
-                        if width == 2:
-                            j += 1
-                            if x + i + j < self.width:
-                                self._buffer.set(x + i + j, y, (c, colour, attr, bg, 0))
-
-                        # Now fix up any glyphs we may have bisected the other way.
-                        if x + i + j + 1 < self.width and self._buffer.get(x + i + j + 1, y)[4] == 0:
-                            self._buffer.set(x + i + j + 1, y, ("x", 0, 0, 0, 1))
-            else:
-                # Optimized version that ignores double-width characters
-                if x < 0:
-                    text = text[-x:]
-                    x = 0
-                if x + len(text) > self.width:
-                    text = text[:self.width - x]
-                if not transparent:
-                    self._buffer.set_slice(slice(x, x + len(text)),
-                                           y, [(c, colour, attr, bg, 1) for c in text])
-                else:
-                    for i, c in enumerate(text):
-                        if c != " ":
-                            self._buffer.set(x + i, y, (c, colour, attr, bg, 1))
+        pass
 
     def block_transfer(self, buffer: _DoubleBuffer, x: int, y: int):
         """
@@ -715,39 +594,35 @@ class _AbstractCanvas(metaclass=ABCMeta):
         :param x: The X origin for where to place it in the Screen
         :param y: The Y origin for where to place it in the Screen
         """
-        self._buffer.block_transfer(buffer, x, y)
+        pass
 
     @property
     def start_line(self) -> int:
         """
         :return: The start line of the top of the canvas.
         """
-        return self._start_line
+        pass
 
     @property
     def unicode_aware(self) -> bool:
         """
         :return: Whether unicode input/output is supported or not.
         """
-        return self._unicode_aware
+        pass
 
     @property
     def dimensions(self) -> Tuple[int, int]:
         """
         :return: The full dimensions of the canvas as a (height, width) tuple.
         """
-        return self.height, self.width
+        pass
 
     @property
     def palette(self) -> List[int]:
         """
         :return: A palette compatible with the PIL.
         """
-        if self.colours < 256:
-            # Use the ANSI colour set.
-            return self._8_palette
-        else:
-            return self._256_palette
+        pass
 
     def centre(self,
                text: str,
@@ -767,11 +642,7 @@ class _AbstractCanvas(metaclass=ABCMeta):
         The colours and attributes are the COLOUR_xxx and A_yyy constants
         defined in the Screen class.
         """
-        if self._unicode_aware:
-            x = (self.width - wcswidth(text)) // 2
-        else:
-            x = (self.width - len(text)) // 2
-        self.paint(text, x, y, colour, attr, colour_map=colour_map)
+        pass
 
     def paint(self,
               text: str,
@@ -801,28 +672,7 @@ class _AbstractCanvas(metaclass=ABCMeta):
         must be the same length as the passed in text (or None if no mapping is
         required).
         """
-        if colour_map is None:
-            self.print_at(text, x, y, colour, attr, bg, transparent)
-        else:
-            offset = next_offset = 0
-            current = ""
-            for c, m in zip_longest(str(text), colour_map):
-                if m:
-                    if len(current) > 0:
-                        self.print_at(current, x + offset, y, colour, attr, bg, transparent)
-                        offset = next_offset
-                        current = ""
-                    if len(m) > 0 and m[0] is not None:
-                        colour = m[0]
-                    if len(m) > 1 and m[1] is not None:
-                        attr = m[1]
-                    if len(m) > 2 and m[2] is not None:
-                        bg = m[2]
-                if c:
-                    current += c
-                    next_offset += wcwidth(c) if ord(c) >= 256 else 1
-            if len(current) > 0:
-                self.print_at(current, x + offset, y, colour, attr, bg, transparent)
+        pass
 
     def _blend(self, new: Optional[int], old: Optional[int], ratio: int) -> Optional[int]:
         """
@@ -833,43 +683,7 @@ class _AbstractCanvas(metaclass=ABCMeta):
         :param ratio: The ratio to blend new and old
         :returns: the new colour index to use for the required blend.
         """
-        # Don't bother blending if none is required.
-        if new is None:
-            return old
-        if old is None:
-            return new
-
-        # Check colour blend cache for a quick answer.
-        key = (min(new, old), max(new, old))
-        if key in self._blends:
-            return self._blends[key]
-
-        # No quick answer - do it the long way...  First lookup the RGB values
-        # for both colours and blend.
-        (r1, g1, b1) = self.palette[new * 3:new * 3 + 3]
-        (r2, g2, b2) = self.palette[old * 3:old * 3 + 3]
-
-        # Helper function to blend RGB values.
-        def f(c1, c2):
-            return ((c1 * ratio) + (c2 * (100 - ratio))) // 100
-
-        r = f(r1, r2)
-        g = f(g1, g2)
-        b = f(b1, b2)
-
-        # Now do the reverse lookup...
-        nearest: float = (256**2) * 3
-        match = 0
-        for c in range(self.colours):
-            (rc, gc, bc) = self.palette[c * 3:c * 3 + 3]
-            diff = sqrt(((rc - r) * 0.3)**2 + ((gc - g) * 0.59)**2 + ((bc - b) * 0.11)**2)
-            if diff < nearest:
-                nearest = diff
-                match = c
-
-        # Save off the answer and return it
-        self._blends[key] = match
-        return match
+        pass
 
     def highlight(self,
                   x: int,
@@ -895,20 +709,7 @@ class _AbstractCanvas(metaclass=ABCMeta):
         defined in the Screen class.  If fg or bg are None that means don't
         change the foreground/background as appropriate.
         """
-        # Convert to buffer coordinates
-        y -= self._start_line
-        for i in range(w):
-            if x + i >= self.width or x + i < 0:
-                continue
-
-            for j in range(h):
-                if y + j >= self._buffer_height or y + j < 0:
-                    continue
-
-                old = self._buffer.get(x + i, y + j)
-                new_bg = self._blend(bg, old[3], blend)
-                new_fg = self._blend(fg, old[1], blend)
-                self._buffer.set(x + i, y + j, (old[0], new_fg, old[2], new_bg, old[4]))
+        pass
 
     def is_visible(self, x: int, y: int) -> bool:
         """
@@ -917,7 +718,7 @@ class _AbstractCanvas(metaclass=ABCMeta):
         :param x: The column (x coord) for the location to check.
         :param y: The line (y coord) for the location to check.
         """
-        return ((0 <= x < self.width) and (self._start_line <= y < self._start_line + self.height))
+        pass
 
     def move(self, x: Union[float, int], y: Union[float, int]):
         """
@@ -926,8 +727,7 @@ class _AbstractCanvas(metaclass=ABCMeta):
         :param x: The column (x coord) for the location to check.
         :param y: The line (y coord) for the location to check.
         """
-        self._x = int(round(x * 2, 0))
-        self._y = int(round(y * 2, 0))
+        pass
 
     def draw(self,
              x: Union[float, int],
@@ -950,105 +750,7 @@ class _AbstractCanvas(metaclass=ABCMeta):
         :param bg: Optional background colour for plotting the line.
         :param thin: Optional width of anti-aliased line.
         """
-        # Decide what type of line drawing to use.
-        line_chars = (self._uni_line_chars if self._unicode_aware else self._line_chars)
-
-        # Define line end points.
-        x0 = self._x
-        y0 = self._y
-        x1 = int(round(x * 2, 0))
-        y1 = int(round(y * 2, 0))
-
-        # Remember last point for next line.
-        self._x = x1
-        self._y = y1
-
-        # Don't bother drawing anything if we're guaranteed to be off-screen
-        # pylint: disable-next=too-many-boolean-expressions
-        if ((x0 < 0 and x1 < 0) or (x0 >= self.width * 2 and x1 >= self.width * 2) or (y0 < 0 and y1 < 0)
-                or (y0 >= self.height * 2 and y1 >= self.height * 2)):
-            return
-
-        dx = abs(x1 - x0)
-        dy = abs(y1 - y0)
-
-        sx = -1 if x0 > x1 else 1
-        sy = -1 if y0 > y1 else 1
-
-        def _get_start_char(cx, cy):
-            needle = self.get_from(cx, cy)
-            if needle is not None:
-                letter, cfg, _, cbg = needle
-                if colour == cfg and bg == cbg and chr(letter) in line_chars:
-                    return line_chars.find(chr(letter))
-            return 0
-
-        def _fast_fill(start_x, end_x, iy):
-            next_char = -1
-            for ix in range(start_x, end_x):
-                if ix % 2 == 0 or next_char == -1:
-                    next_char = _get_start_char(ix // 2, iy // 2)
-                next_char |= 2**abs(ix % 2) * 4**(iy % 2)
-                if ix % 2 == 1:
-                    self.print_at(line_chars[next_char], ix // 2, iy // 2, colour, bg=bg)
-            if end_x % 2 == 1:
-                self.print_at(line_chars[next_char], end_x // 2, iy // 2, colour, bg=bg)
-
-        def _draw_on_x(ix, iy):
-            err = dx
-            px = ix - 2
-            py = iy - 2
-            next_char = 0
-            while ix != x1:
-                if ix < px or ix - px >= 2 or iy < py or iy - py >= 2:
-                    px = ix & ~1
-                    py = iy & ~1
-                    next_char = _get_start_char(px // 2, py // 2)
-                next_char |= 2**abs(ix % 2) * 4**(iy % 2)
-                err -= 2 * dy
-                if err < 0:
-                    iy += sy
-                    err += 2 * dx
-                ix += sx
-
-                if char is None:
-                    self.print_at(line_chars[next_char], px // 2, py // 2, colour, bg=bg)
-                else:
-                    self.print_at(char, px // 2, py // 2, colour, bg=bg)
-
-        def _draw_on_y(ix, iy):
-            err = dy
-            px = ix - 2
-            py = iy - 2
-            next_char = 0
-            while iy != y1:
-                if ix < px or ix - px >= 2 or iy < py or iy - py >= 2:
-                    px = ix & ~1
-                    py = iy & ~1
-                    next_char = _get_start_char(px // 2, py // 2)
-                next_char |= 2**abs(ix % 2) * 4**(iy % 2)
-                err -= 2 * dx
-                if err < 0:
-                    ix += sx
-                    err += 2 * dy
-                iy += sy
-
-                if char is None:
-                    self.print_at(line_chars[next_char], px // 2, py // 2, colour, bg=bg)
-                else:
-                    self.print_at(char, px // 2, py // 2, colour, bg=bg)
-
-        if dy == 0 and thin and char is None:
-            # Fast-path for polygon filling
-            _fast_fill(min(x0, x1), max(x0, x1), y0)
-        elif dx > dy:
-            _draw_on_x(x0, y0)
-            if not thin:
-                _draw_on_x(x0, y0 + 1)
-        else:
-            _draw_on_y(x0, y0)
-            if not thin:
-                _draw_on_y(x0 + 1, y0)
+        pass
 
     def fill_polygon(self, polygons: List[List[Tuple[int, int]]], colour: int = 7, bg: int = 0):
         """
@@ -1062,121 +764,7 @@ class _AbstractCanvas(metaclass=ABCMeta):
         :param colour: The foreground colour to use for the polygon
         :param bg: The background colour to use for the polygon
         """
-
-        @dataclass
-        class _Edge:
-            min_y: int = 0
-            max_y: int = 0
-            x: int = 0
-            dx: int = 0
-
-        def _add_edge(a, b):
-
-            # Ignore horizontal lines - they are redundant
-            if a[1] == b[1]:
-                return
-
-            # Ignore any edges that do not intersect the visible raster lines at all.
-            if (a[1] < 0 and b[1] < 0) or (a[1] >= self.height and b[1] >= self.height):
-                return
-
-            # Save off the edge, always starting at the lowest value of y.
-            new_edge = _Edge()
-            if a[1] < b[1]:
-                new_edge.min_y = a[1]
-                new_edge.max_y = b[1]
-                new_edge.x = a[0]
-                new_edge.dx = (b[0] - a[0]) / (b[1] - a[1]) / 2
-            else:
-                new_edge.min_y = b[1]
-                new_edge.max_y = a[1]
-                new_edge.x = b[0]
-                new_edge.dx = (a[0] - b[0]) / (a[1] - b[1]) / 2
-            edges.append(new_edge)
-
-        def sort_edges(edge: Any) -> int:
-            return edge.x
-
-        # Create a table of all the edges in the polygon, sorted on smallest x.
-        logger.debug("Processing polygon: %s", polygons)
-        min_y = self.height
-        max_y = -1
-        edges: list[_Edge] = []
-        last = None
-        for polygon in polygons:
-            # Ignore lines and polygons.
-            if len(polygon) <= 2:
-                continue
-
-            # Ignore any polygons completely off the screen
-            px, py = zip(*polygon)
-            p_min_x = min(px)
-            p_max_x = max(px)
-            p_min_y = min(py)
-            p_max_y = max(py)
-            if p_max_x < 0 or p_min_x >= self.width or p_max_y < 0 or p_min_y > self.height:
-                continue
-
-            # Build up the edge list, maintaining bounding coordinates on the Y axis.
-            min_y = min(p_min_y, min_y)
-            max_y = max(p_max_y, max_y)
-            for i, point in enumerate(polygon):
-                if i != 0:
-                    _add_edge(last, point)
-                last = point
-            _add_edge(polygon[0], polygon[-1])
-            edges = sorted(edges, key=sort_edges)
-
-        # Check we still have something to do:
-        if len(edges) == 0:
-            return
-
-        # Re-base all edges to visible Y coordinates of the screen.
-        for edge in edges:
-            if edge.min_y < 0:
-                edge.x -= int(edge.min_y * 2) * edge.dx
-                edge.min_y = 0
-        min_y = max(0, min_y)
-        max_y = min(max_y - min_y, self.height)
-
-        logger.debug("Resulting edges: %s", edges)
-
-        # Render each line in the bounding rectangle.
-        for y in [min_y + (i / 2) for i in range(0, int(max_y) * 2)]:
-            # Create a list of live edges (for drawing this raster line) and edges for next
-            # iteration of the raster.
-            live_edges = []
-            new_edges = []
-            for edge in edges:
-                if edge.min_y <= y <= edge.max_y:
-                    live_edges.append(edge)
-                if y < edge.max_y:
-                    new_edges.append(edge)
-
-            # Draw the portions of the line that are inside the polygon.
-            count = 0
-            last_x = 0
-            for edge in live_edges:
-                # Draw the next segment
-                if 0 <= y < self.height:
-                    if edge.max_y != y:
-                        count += 1
-                        if count % 2 == 1:
-                            last_x = edge.x
-                        else:
-                            # Don't bother drawing lines entirely off the screen.
-                            if not ((last_x < 0 and edge.x < 0) or
-                                    (last_x >= self.width and edge.x >= self.width)):
-                                # Clip raster to screen width.
-                                self.move(max(0, last_x), y)
-                                self.draw(min(edge.x, self.width), y, colour=colour, bg=bg, thin=True)
-
-                # Update the x location for this active edge.
-                edge.x += edge.dx
-
-            # Rely on the fact that we have the same dicts in both live_edges and new_edges, so
-            # we just need to resort new_edges for the next iteration.
-            edges = sorted(new_edges, key=lambda e: e.x)
+        pass
 
 
 class TemporaryCanvas(_AbstractCanvas):
@@ -1196,13 +784,7 @@ class TemporaryCanvas(_AbstractCanvas):
         # Colours and unicode rendering are up to the user.  Pick defaults that won't limit them.
         super().__init__(height, width, None, 256, True)
 
-    @property
-    def plain_image(self) -> List[str]:
-        return self._buffer.plain_image
 
-    @property
-    def colour_map(self) -> List[List[Tuple[Optional[int], Optional[int], Optional[int]]]]:
-        return self._buffer.colour_map
 
     def refresh(self):
         pass
@@ -1244,7 +826,7 @@ class Canvas(_AbstractCanvas):
         """
         Flush the canvas content to the underlying screen.
         """
-        self._screen.block_transfer(self._buffer, self._dx, self._dy)
+        pass
 
     def _reset(self):
         # Nothing needed for a Canvas
@@ -1257,7 +839,7 @@ class Canvas(_AbstractCanvas):
 
         :returns: A tuple (x, y) of the location
         """
-        return self._dx, self._dy
+        pass
 
 
 class Screen(_AbstractCanvas, metaclass=ABCMeta):
@@ -1400,83 +982,7 @@ class Screen(_AbstractCanvas, metaclass=ABCMeta):
         :param unicode_aware: Whether the application can use unicode or not.
             If None, try to detect from the environment if UTF-8 is enabled.
         """
-        if sys.platform == "win32":
-            # Clone the standard output buffer so that we can do whatever we
-            # need for the application, but restore the buffer at the end.
-            # Note that we need to resize the clone to ensure that it is the
-            # same size as the original in some versions of Windows.
-            old_out = win32console.PyConsoleScreenBufferType(
-                win32file.CreateFile("CONOUT$",
-                                     win32file.GENERIC_READ | win32file.GENERIC_WRITE,
-                                     win32file.FILE_SHARE_WRITE,
-                                     None,
-                                     win32file.OPEN_ALWAYS,
-                                     0,
-                                     None))
-            try:
-                info = old_out.GetConsoleScreenBufferInfo()
-            except pywintypes.error:
-                info = None
-            win_out = win32console.CreateConsoleScreenBuffer()
-            if info:
-                win_out.SetConsoleScreenBufferSize(info['Size'])
-            else:
-                win_out.SetStdHandle(win32console.STD_OUTPUT_HANDLE)
-            win_out.SetConsoleActiveScreenBuffer()
-
-            # Get the standard input buffer.
-            win_in = win32console.PyConsoleScreenBufferType(
-                win32file.CreateFile("CONIN$",
-                                     win32file.GENERIC_READ | win32file.GENERIC_WRITE,
-                                     win32file.FILE_SHARE_READ,
-                                     None,
-                                     win32file.OPEN_ALWAYS,
-                                     0,
-                                     None))
-            win_in.SetStdHandle(win32console.STD_INPUT_HANDLE)
-
-            # Hide the cursor.
-            win_out.SetConsoleCursorInfo(1, 0)
-
-            # Disable scrolling
-            out_mode = win_out.GetConsoleMode()
-            win_out.SetConsoleMode(out_mode & ~win32console.ENABLE_WRAP_AT_EOL_OUTPUT)
-
-            # Enable mouse input, disable quick-edit mode and disable ctrl-c
-            # if needed.
-            in_mode = win_in.GetConsoleMode()
-            new_mode = in_mode | win32console.ENABLE_MOUSE_INPUT | ENABLE_EXTENDED_FLAGS
-            new_mode &= ~ENABLE_QUICK_EDIT_MODE
-            if catch_interrupt:
-                # Ignore ctrl-c handlers if specified.
-                new_mode &= ~win32console.ENABLE_PROCESSED_INPUT
-            win_in.SetConsoleMode(new_mode)
-
-            screen = _WindowsScreen(win_out, win_in, height, old_out, in_mode, unicode_aware=unicode_aware)
-        else:
-            # Reproduce curses.wrapper()
-            stdscr = curses.initscr()
-            curses.noecho()
-            # Shouldn't fail on real systems.  This code is for running tests in CI pipelines.
-            try:
-                curses.cbreak()
-            except curses.error:
-                pass
-            stdscr.keypad(True)
-
-            # Fed up with linters complaining about original curses code - trying to be a bit better...
-            # noinspection PyBroadException
-            # pylint: disable=broad-except
-            try:
-                curses.start_color()
-            except Exception as e:
-                logger.debug(e)
-            screen = _CursesScreen(stdscr,
-                                   height,
-                                   catch_interrupt=catch_interrupt,
-                                   unicode_aware=unicode_aware)
-
-        return screen
+        pass
 
     @abstractmethod
     def close(self, restore=True):
@@ -1507,50 +1013,19 @@ class Screen(_AbstractCanvas, metaclass=ABCMeta):
         :param unicode_aware: Whether the application can use unicode or not.
             If None, try to detect from the environment if UTF-8 is enabled.
         """
-        screen = Screen.open(height, catch_interrupt=catch_interrupt, unicode_aware=unicode_aware)
-        restore = True
-        try:
-            try:
-                if arguments:
-                    return func(screen, *arguments)
-                else:
-                    return func(screen)
-            except ResizeScreenError:
-                restore = False
-                raise
-        finally:
-            screen.close(restore)
+        pass
 
     def _reset(self) -> None:
         """
         Reset the Screen.
         """
-        self._last_start_line = 0
-        self._colour = None
-        self._attr = None
-        self._bg = None
-        self._cur_x = None
-        self._cur_y = None
+        pass
 
     def refresh(self):
         """
         Refresh the screen.
         """
-        # Scroll the screen now - we've already sorted the double-buffer to reflect this change.
-        if self._last_start_line != self._start_line:
-            self._scroll(self._start_line - self._last_start_line)
-            self._last_start_line = self._start_line
-
-        # Now draw any deltas to the scrolled screen.  Note that CJK character sets sometimes
-        # use double-width characters, so don't try to draw the next 2nd char (of 0 width).
-        for y, x in self._buffer.deltas(0, self.height):
-            new_cell = self._buffer.get(x, y)
-            if new_cell[4] is not None and new_cell[4] > 0:
-                self._change_colours(new_cell[1], new_cell[2], new_cell[3])
-                self._print_at(new_cell[0], x, y, new_cell[4])
-
-        # Resynch for next refresh.
-        self._buffer.sync()
+        pass
 
     def clear(self):
         """
@@ -1563,20 +1038,14 @@ class Screen(_AbstractCanvas, metaclass=ABCMeta):
         If you want to clear parts, or all, of the Screen inside your application without any
         flicker, use :py:meth:`~.Screen.clear_buffer` instead.
         """
-        # Clear the actual terminal
-        self.reset()
-        self._change_colours(Screen.COLOUR_WHITE, 0, 0)
-        self._clear()
+        pass
 
     def get_key(self) -> Optional[int]:
         """
         Check for a key without waiting.  This method is deprecated.  Use
         :py:meth:`.get_event` instead.
         """
-        event = self.get_event()
-        if event and isinstance(event, KeyboardEvent):
-            return event.key_code
-        return None
+        pass
 
     @abstractmethod
     def get_event(self):
@@ -1596,13 +1065,7 @@ class Screen(_AbstractCanvas, metaclass=ABCMeta):
         :param char: The key to convert to a control code.
         :return: The control code as an integer or None if unknown.
         """
-        # Convert string to int... assuming any non-integer is a string.
-        # TODO: Consider asserting a more rigorous test without falling back to past basestring.
-        if not isinstance(char, int):
-            char = ord(char.upper())
-
-        # Only deal with the characters between '@' and '_'
-        return char & 0x1f if 64 <= char <= 95 else None
+        pass
 
     @abstractmethod
     def has_resized(self):
@@ -1620,7 +1083,7 @@ class Screen(_AbstractCanvas, metaclass=ABCMeta):
         :param x: The x coordinate.
         :param y: The y coordinate.
         """
-        return self.get_from(x, y)
+        pass
 
     def putch(self,
               text: str,
@@ -1643,19 +1106,14 @@ class Screen(_AbstractCanvas, metaclass=ABCMeta):
         :param transparent: Whether to print spaces or not, thus giving a
             transparent effect.
         """
-        self.print_at(text, x, y, colour, attr, bg, transparent)
+        pass
 
     @staticmethod
     def _unhandled_event_default(event: Event):
         """
         Default unhandled event handler for handling simple scene navigation.
         """
-        if isinstance(event, KeyboardEvent):
-            c = event.key_code
-            if c in (ord("X"), ord("x"), ord("Q"), ord("q")):
-                raise StopApplication("User terminated app")
-            if c in (ord(" "), ord("\n"), ord("\r")):
-                raise NextScene()
+        pass
 
     def play(self,
              scenes: List[Scene],
@@ -1689,29 +1147,7 @@ class Screen(_AbstractCanvas, metaclass=ABCMeta):
         The unhandled input function just takes one parameter - the input
         event that was not handled.
         """
-        # Initialise the Screen for animation.
-        self.set_scenes(scenes, unhandled_input=unhandled_input, start_scene=start_scene)
-
-        # Mainline loop for animations
-        try:
-            while True:
-                a = time.time()
-                self.draw_next_frame(repeat=repeat)
-                if self.has_resized():
-                    if stop_on_resize:
-                        self._scenes[self._scene_index].exit()
-                        raise ResizeScreenError("Screen resized", self._scenes[self._scene_index])
-                b = time.time()
-                if b - a < 0.05:
-                    # Just in case time has jumped (e.g. time change), ensure we only delay for 0.05s
-                    pause = min(0.05, a + 0.05 - b)
-                    if allow_int:
-                        self.wait_for_input(pause)
-                    else:
-                        time.sleep(pause)
-        except StopApplication:
-            # Time to stop  - just exit the function.
-            pass
+        pass
 
     def set_scenes(self,
                    scenes: List[Scene],
@@ -1734,38 +1170,7 @@ class Screen(_AbstractCanvas, metaclass=ABCMeta):
         The unhandled input function just takes one parameter - the input
         event that was not handled.
         """
-        # Save off the scenes now.
-        self._scenes = scenes
-
-        # Set up default unhandled input handler if needed.
-        if unhandled_input is None:
-            # Check that none of the Effects is incompatible with the default
-            # handler.
-            safe = True
-            for scene in self._scenes:
-                for effect in scene.effects:
-                    safe &= effect.safe_to_default_unhandled_input
-            if safe:
-                unhandled_input = self._unhandled_event_default
-        self._unhandled_input = unhandled_input
-
-        # Find the starting scene.  Default to first if no match.
-        self._scene_index = 0
-        if start_scene is not None:
-            for i, scene in enumerate(scenes):
-                if scene.name == start_scene.name:
-                    self._scene_index = i
-                    break
-
-        # Reset the Scene - this allows the original scene to pick up old
-        # values on resizing.
-        self._scenes[self._scene_index].reset(old_scene=start_scene, screen=self)
-
-        # Reset other internal state for the animation
-        self._frame = 0
-        self._idle_frame_count = 0
-        self._forced_update = False
-        self.clear()
+        pass
 
     def draw_next_frame(self, repeat: bool = True):
         """
@@ -1777,71 +1182,7 @@ class Screen(_AbstractCanvas, metaclass=ABCMeta):
 
         :raises StopApplication: if the application should be terminated.
         """
-        scene = self._scenes[self._scene_index]
-        try:
-            # Check for an event now and remember for refresh reasons.
-            event = self.get_event()
-            got_event = event is not None
-
-            # Now process all the input events
-            while event is not None:
-                event = scene.process_event(event)
-                if event is not None and self._unhandled_input is not None:
-                    self._unhandled_input(event)
-                event = self.get_event()
-
-            # Only bother with a refresh if there was an event to process or
-            # we have to refresh due to the refresh limit required for an
-            # Effect.
-            self._frame += 1
-            self._idle_frame_count -= 1
-            if got_event or self._idle_frame_count <= 0 or self._forced_update:
-                self._forced_update = False
-                self._idle_frame_count = 1000000
-                for effect in scene.effects:
-                    # Update the effect and delete if needed.
-                    effect.update(self._frame)
-                    if effect.delete_count is not None:
-                        effect.delete_count -= 1
-                        if effect.delete_count <= 0:
-                            scene.remove_effect(effect)
-
-                    # Sort out when we next _need_ to do a refresh.
-                    if effect.frame_update_count > 0:
-                        self._idle_frame_count = min(self._idle_frame_count, effect.frame_update_count)
-                self.refresh()
-
-            if 0 < scene.duration <= self._frame:
-                raise NextScene()
-        except NextScene as e:
-            # Tidy up the current scene.
-            scene.exit()
-
-            # Find the specified next Scene
-            if e.name is None:
-                # Just allow next iteration of loop
-                self._scene_index += 1
-                if self._scene_index >= len(self._scenes):
-                    if repeat:
-                        self._scene_index = 0
-                    else:
-                        raise StopApplication("Repeat disabled") from e
-            else:
-                # Find the required scene.
-                for i, scene in enumerate(self._scenes):
-                    if scene.name == e.name:
-                        self._scene_index = i
-                        break
-                else:
-                    raise RuntimeError(f"Could not find Scene: '{e.name}'") from e
-
-            # Reset the screen if needed.
-            scene = self._scenes[self._scene_index]
-            scene.reset()
-            self._frame = 0
-            self._idle_frame_count = 0
-            if scene.clear:
-                self.clear()
+        pass
 
     @property
     def current_scene(self):
@@ -1849,7 +1190,7 @@ class Screen(_AbstractCanvas, metaclass=ABCMeta):
         :return: The scene currently being rendered. To be used in conjunction
                  with :py:meth:`.draw_next_frame`.
         """
-        return self._scenes[self._scene_index]
+        pass
 
     def force_update(self, full_refresh: bool = False):
         """
@@ -1859,9 +1200,7 @@ class Screen(_AbstractCanvas, metaclass=ABCMeta):
 
         :param full_refresh: if True force the whole screen to redraw.
         """
-        self._forced_update = True
-        if full_refresh:
-            self._buffer.invalidate()
+        pass
 
     @abstractmethod
     def _change_colours(self, colour, attr, bg):
@@ -2129,10 +1468,7 @@ if sys.platform == "win32":
 
             :param restore: whether to restore the environment or not.
             """
-            if restore:
-                # Reset the original screen settings.
-                self._old_out.SetConsoleActiveScreenBuffer()
-                self._stdin.SetConsoleMode(self._old_in)
+            pass
 
         def map_all_keys(self, state):
             """
@@ -2149,99 +1485,19 @@ if sys.platform == "win32":
                 Using this means your application will not be compatible across
                 all platforms.
             """
-            self._map_all = state
+            pass
 
         def get_event(self):
             """
             Check for any event without waiting.
             """
-            # Look for a new event and consume it if there is one.
-            while len(self._stdin.PeekConsoleInput(1)) > 0:
-                event = self._stdin.ReadConsoleInput(1)[0]
-                if event.EventType == win32console.KEY_EVENT:
-                    # Pasting unicode text appears to just generate key-up
-                    # events (as if you had pressed the Alt keys plus the
-                    # keypad code for the character), but the rest of the
-                    # console input simply doesn't
-                    # work with key up events - e.g. misses keyboard repeats.
-                    #
-                    # We therefore allow any key press (i.e. KeyDown) event and
-                    # _any_ event that appears to have popped up from nowhere
-                    # as long as the Alt key is present.
-                    key_code = ord(event.Char)
-                    logger.debug("Processing key: %x", key_code)
-                    if (event.KeyDown or (key_code > 0 and key_code not in self._keys
-                                          and event.VirtualKeyCode == win32con.VK_MENU)):
-                        # Record any keys that were pressed.
-                        if event.KeyDown:
-                            self._keys.add(key_code)
-
-                        # Translate keys into a KeyboardEvent object.
-                        if event.VirtualKeyCode in self._KEY_MAP:
-                            key_code = self._KEY_MAP[event.VirtualKeyCode]
-
-                        # Sadly, we are limited to Linux terminal input and so
-                        # can't return modifier states in a cross-platform way.
-                        # If the user decided not to be cross-platform, so be
-                        # it, otherwise map some standard bindings for extended
-                        # keys.
-                        if (self._map_all and event.VirtualKeyCode in self._EXTRA_KEY_MAP):
-                            key_code = self._EXTRA_KEY_MAP[event.VirtualKeyCode]
-                        else:
-                            if (event.VirtualKeyCode == win32con.VK_TAB and event.ControlKeyState
-                                    & win32con.SHIFT_PRESSED):
-                                key_code = Screen.KEY_BACK_TAB
-
-                        # Don't return anything if we didn't have a valid
-                        # mapping.
-                        if key_code:
-                            return KeyboardEvent(key_code)
-                    else:
-                        # Tidy up any key that was previously pressed.  At
-                        # start-up, we may be mid-key, so can't assume this must
-                        # always match up.
-                        if key_code in self._keys:
-                            self._keys.remove(key_code)
-
-                elif event.EventType == win32console.MOUSE_EVENT:
-                    # Translate into a MouseEvent object.
-                    logger.debug("Processing mouse: %d, %d", event.MousePosition.X, event.MousePosition.Y)
-                    button = 0
-                    if event.EventFlags == 0:
-                        # Button pressed - translate it.
-                        if event.ButtonState & win32con.FROM_LEFT_1ST_BUTTON_PRESSED != 0:
-                            button |= MouseEvent.LEFT_CLICK
-                        if event.ButtonState & win32con.RIGHTMOST_BUTTON_PRESSED != 0:
-                            button |= MouseEvent.RIGHT_CLICK
-                    else:
-                        if event.EventFlags & win32con.MOUSE_WHEELED:
-                            direction = (event.ButtonState & 0xFFFF0000) // 0x10000
-                            if direction & 0x8000 == 0:
-                                button |= MouseEvent.SCROLL_UP
-                            else:
-                                button |= MouseEvent.SCROLL_DOWN
-                        if event.EventFlags & win32con.DOUBLE_CLICK != 0:
-                            button |= MouseEvent.DOUBLE_CLICK
-
-                    return MouseEvent(event.MousePosition.X, event.MousePosition.Y, button)
-
-            # If we get here, we've fully processed the event queue and found
-            # nothing interesting.
-            return None
+            pass
 
         def has_resized(self):
             """
             Check whether the screen has been re-sized.
             """
-            # Get the current Window dimensions and check them against last
-            # time.
-            re_sized = False
-            info = self._stdout.GetConsoleScreenBufferInfo()['Window']
-            width = info.Right - info.Left + 1
-            height = info.Bottom - info.Top + 1
-            if width != self._last_width or height != self._last_height:
-                re_sized = True
-            return re_sized
+            pass
 
         def _change_colours(self, colour, attr, bg):
             """
@@ -2251,14 +1507,7 @@ if sys.platform == "win32":
             :param attr: New attributes to use.
             :param bg: New background colour to use.
             """
-            # Change attribute first as this will reset colours when swapping
-            # modes.
-            if colour != self._colour or attr != self._attr or self._bg != bg:
-                new_attr = self._ATTRIBUTES[attr](self._COLOURS[colour] + self._BG_COLOURS[bg])
-                self._stdout.SetConsoleTextAttribute(new_attr)
-                self._attr = attr
-                self._colour = colour
-                self._bg = bg
+            pass
 
         def _print_at(self, text, x, y, width):
             """
@@ -2269,20 +1518,7 @@ if sys.platform == "win32":
             :param y: The Y coordinate
             :param width: The width of the character (for dual-width glyphs in CJK languages).
             """
-            # We can throw temporary errors on resizing, so catch and ignore
-            # them on the assumption that we'll resize shortly.
-            try:
-                # Move the cursor if necessary
-                if x != self._cur_x or y != self._cur_y:
-                    self._stdout.SetConsoleCursorPosition(win32console.PyCOORDType(x, y))
-
-                # Print the text at the required location and update the current
-                # position.
-                self._stdout.WriteConsole(text)
-                self._cur_x = x + width
-                self._cur_y = y
-            except pywintypes.error:
-                pass
+            pass
 
         def wait_for_input(self, timeout):
             """
@@ -2290,9 +1526,7 @@ if sys.platform == "win32":
 
             :param timeout: Time to wait for input in seconds (floating point).
             """
-            rc = win32event.WaitForSingleObject(self._stdin, int(timeout * 1000))
-            if rc not in [0, 258]:
-                raise RuntimeError(rc)
+            pass
 
         def _scroll(self, lines):
             """
@@ -2301,23 +1535,13 @@ if sys.platform == "win32":
             :param lines: Number of lines to scroll.  Negative numbers scroll
                 down.
             """
-            # Scroll the visible screen up by one line
-            info = self._stdout.GetConsoleScreenBufferInfo()['Window']
-            rectangle = win32console.PySMALL_RECTType(info.Left, info.Top + lines, info.Right, info.Bottom)
-            new_pos = win32console.PyCOORDType(0, info.Top)
-            self._stdout.ScrollConsoleScreenBuffer(rectangle, None, new_pos, " ", 0)
+            pass
 
         def _clear(self):
             """
             Clear the terminal.
             """
-            info = self._stdout.GetConsoleScreenBufferInfo()['Window']
-            width = info.Right - info.Left + 1
-            height = info.Bottom - info.Top + 1
-            box_size = width * height
-            self._stdout.FillConsoleOutputAttribute(0, box_size, win32console.PyCOORDType(0, 0))
-            self._stdout.FillConsoleOutputCharacter(" ", box_size, win32console.PyCOORDType(0, 0))
-            self._stdout.SetConsoleCursorPosition(win32console.PyCOORDType(0, 0))
+            pass
 
         def set_title(self, title):
             """
@@ -2326,7 +1550,7 @@ if sys.platform == "win32":
 
             :param title: The title to be set.
             """
-            win32console.SetConsoleTitle(title)
+            pass
 
 else:
     # UNIX compatible platform - use curses
@@ -2492,19 +1716,7 @@ else:
 
             :param restore: whether to restore the environment or not.
             """
-            self._signal_state.restore()
-            if restore:
-                self._screen.keypad(False)
-                curses.echo()
-                # Shouldn't fail on real systems.  This code is for running tests in CI pipelines.
-                try:
-                    curses.nocbreak()
-                except curses.error:
-                    pass
-                try:
-                    curses.endwin()
-                except curses.error:
-                    pass
+            pass
 
         @staticmethod
         def _safe_write(msg: str):
@@ -2513,28 +1725,21 @@ else:
 
             :param msg: The message to write to the screen.
             """
-            try:
-                sys.stdout.write(msg)
-            except OSError:
-                # Screen resize can throw IOErrors.  These can be safely
-                # ignored as the screen will be shortly reset anyway.
-                pass
+            pass
 
         def _resize_handler(self, *_):
             """
             Window resize signal handler.  We don't care about any of the
             parameters passed in beyond the object reference.
             """
-            curses.endwin()
-            curses.initscr()
-            self._re_sized = True
+            pass
 
         def _continue_handler(self, *_):
             """
             Job pause/resume signal handler.  We don't care about any of the
             parameters passed in beyond the object reference.
             """
-            self.force_update(full_refresh=True)
+            pass
 
         def _scroll(self, lines: int):
             """
@@ -2543,119 +1748,38 @@ else:
             :param lines: Number of lines to scroll.  Negative numbers scroll
                 down.
             """
-            if lines < 0:
-                start = curses.tparm(self._move_y_x, 0, 0).decode("utf-8")
-                scroll = (self._up_line + self._clear_line) * -lines
-            else:
-                start = curses.tparm(self._move_y_x, self.height, 0).decode("utf-8")
-                scroll = (self._down_line + self._clear_line) * lines
-            self._safe_write(f"{start}{scroll}")
+            pass
 
         def _clear(self):
             """
             Clear the Screen of all content.
             """
-            self._safe_write(self._clear_screen)
-            sys.stdout.flush()
+            pass
 
         def refresh(self):
             """
             Refresh the screen.
             """
-            super().refresh()
-            try:
-                sys.stdout.flush()
-            except OSError:
-                pass
+            pass
 
         @staticmethod
         def _catch_interrupt(signal_no, frame):
             """
             SIGINT handler.  We ignore the signal and frame info passed in.
             """
-            # Stop pep-8 shouting at me for unused params I can't control.
-            del frame
-
-            # The OS already caught the ctrl-c, so inject it now for the next
-            # input.
-            if signal_no == signal.SIGINT:
-                curses.ungetch(3)
-            elif signal_no == signal.SIGTSTP:
-                curses.ungetch(26)
+            pass
 
         def get_event(self) -> Optional[Event]:
             """
             Check for an event without waiting.
             """
-            # Spin through notifications until we find something we want.
-            key = 0
-            while key != -1:
-                # Get the next key
-                key = self._screen.getch()
-
-                if key == curses.KEY_RESIZE:
-                    # Handle screen resize
-                    self._re_sized = True
-                elif key == curses.KEY_MOUSE:
-                    # Handle a mouse event
-                    _, x, y, _, bstate = curses.getmouse()
-                    buttons = 0
-                    # Some Linux modes only report clicks, so check for any
-                    # button down or click events.
-                    if (bstate & curses.BUTTON1_PRESSED != 0 or bstate & curses.BUTTON1_CLICKED != 0):
-                        buttons |= MouseEvent.LEFT_CLICK
-                    if (bstate & curses.BUTTON3_PRESSED != 0 or bstate & curses.BUTTON3_CLICKED != 0):
-                        buttons |= MouseEvent.RIGHT_CLICK
-                    if hasattr(curses, "BUTTON5_PRESSED"):
-                        if (bstate & curses.BUTTON4_PRESSED != 0 or bstate & curses.BUTTON4_CLICKED != 0):
-                            buttons |= MouseEvent.SCROLL_UP
-                        if (bstate & curses.BUTTON5_PRESSED != 0 or bstate & curses.BUTTON5_CLICKED != 0):
-                            buttons |= MouseEvent.SCROLL_DOWN
-                    if bstate & curses.BUTTON1_DOUBLE_CLICKED != 0:
-                        buttons |= MouseEvent.DOUBLE_CLICK
-                    return MouseEvent(x, y, buttons)
-                elif key != -1:
-                    # Handle any byte streams first
-                    logger.debug("Processing key: %x", key)
-                    if self._unicode_aware and key > 0:
-                        # Start of unicode byte stream
-                        if key & 0xC0 == 0xC0:
-                            self._bytes_to_return = struct.pack(b"B", key)
-                            self._bytes_to_read = bin(key)[2:].index("0") - 1
-                            logger.debug("Byte stream: %d bytes left", self._bytes_to_read)
-                            continue
-
-                        # Process unicode bytestream if still expecting data.
-                        if self._bytes_to_read > 0:
-                            self._bytes_to_return += struct.pack(b"B", key)
-                            self._bytes_to_read -= 1
-                            if self._bytes_to_read > 0:
-                                continue
-
-                            # If we get here we have a key definition.
-                            key = ord(self._bytes_to_return.decode("utf-8"))
-
-                    # Handle a genuine key press.
-                    logger.debug("Returning key: %x", key)
-
-                    if self._bytes_to_return:
-                        # UTF-8 character - resetting _bytes_to_return
-                        self._bytes_to_return = b""
-                        return KeyboardEvent(key)
-                    if key in self._KEY_MAP:
-                        return KeyboardEvent(self._KEY_MAP[key])
-                    elif key != -1:
-                        return KeyboardEvent(key)
-
-            return None
+            pass
 
         def has_resized(self) -> bool:
             """
             Check whether the screen has been re-sized.
             """
-            re_sized = self._re_sized
-            self._re_sized = False
-            return re_sized
+            pass
 
         def _change_colours(self, colour: int, attr: int, bg: int):
             """
@@ -2665,33 +1789,7 @@ else:
             :param attr: New attributes to use.
             :param bg: New background colour to use.
             """
-            # Change attribute first as this will reset colours when swapping
-            # modes.
-            if attr != self._attr:
-                self._safe_write(self._a_normal)
-                if attr != 0:
-                    self._safe_write(self._ATTRIBUTES[attr])
-                self._attr = attr
-                self._colour = None
-                self._bg = None
-
-            # next check for default colours - which reset both fg and bg.
-            if Screen.COLOUR_DEFAULT in (colour, bg):
-                if self._default_colours:
-                    self._safe_write(self._default_colours)
-                    self._colour = colour if colour == Screen.COLOUR_DEFAULT else None
-                    self._bg = bg if bg == Screen.COLOUR_DEFAULT else None
-                else:
-                    colour = Screen.COLOUR_WHITE if colour == Screen.COLOUR_DEFAULT else colour
-                    bg = Screen.COLOUR_BLACK if bg == Screen.COLOUR_DEFAULT else bg
-
-            # Now swap colours if required.
-            if colour != self._colour:
-                self._safe_write(curses.tparm(self._fg_color, colour).decode("utf-8"))
-                self._colour = colour
-            if bg != self._bg:
-                self._safe_write(curses.tparm(self._bg_color, bg).decode("utf-8"))
-                self._bg = bg
+            pass
 
         def _print_at(self, text: str, x: int, y: int, width: int):
             """
@@ -2702,23 +1800,7 @@ else:
             :param y: The Y coordinate
             :param width: The width of the character (for dual-width glyphs in CJK languages).
             """
-            # Move the cursor if necessary
-            cursor = ""
-            if x != self._cur_x or y != self._cur_y:
-                cursor = curses.tparm(self._move_y_x, y, x).decode("utf-8")
-
-            # Print the text at the required location and update the current
-            # position.
-            try:
-                self._safe_write(cursor + text)
-            except UnicodeEncodeError:
-                # This is probably a sign that the user has the wrong locale.
-                # Try to soldier on anyway.
-                self._safe_write(cursor + "?" * len(text))
-
-            # Update cursor position for next time...
-            self._cur_x = x + width
-            self._cur_y = y
+            pass
 
         def wait_for_input(self, timeout: float):
             """
@@ -2726,11 +1808,7 @@ else:
 
             :param timeout: Time to wait for input in seconds (floating point).
             """
-            try:
-                select.select([sys.stdin], [], [], timeout)
-            except OSError:
-                # Any error will almost certainly result in a a Screen.  Ignore.
-                pass
+            pass
 
         def set_title(self, title: str):
             """
@@ -2739,8 +1817,7 @@ else:
 
             :param title: The title to be set.
             """
-            if self._start_line is not None:
-                self._safe_write(f"{self._start_title}{title}{self._end_title}")
+            pass
 
     class _SignalState():
         """
@@ -2760,18 +1837,10 @@ else:
             :param signalnum: The const/enum matching to the signal to be set.
             :param handler: The function/const to set the signal to
             """
-            old_handler = signal.getsignal(signalnum)
-            # Some environments may install a non-Python handler (which returns None at this point).
-            # We can't reinstate these, so just reset the default handler in such cases.
-            if old_handler is None:
-                old_handler = signal.SIG_DFL
-            self._old_signal_states.append((signalnum, old_handler))
-            signal.signal(signalnum, handler)
+            pass
 
         def restore(self):
             """
             Restore saved signals to their previous handles.
             """
-            for signalnum, handler in self._old_signal_states:
-                signal.signal(signalnum, handler)
-            self._old_signal_states = []
+            pass

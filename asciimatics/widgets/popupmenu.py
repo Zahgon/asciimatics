@@ -67,21 +67,4 @@ class PopupMenu(Frame):
             layout.add_widget(Button(item[0], func, add_box=False), 0)
         self.fix()
 
-    def _destroy(self, callback: Optional[Callable] = None):
-        if self._scene:
-            self._scene.remove_effect(self)
-        if callback is not None:
-            callback()
 
-    def process_event(self, event: Optional[Event]) -> Optional[Event]:
-        # Look for events that will close the pop-up - e.g. clicking outside the Frame or ESC key.
-        if event is not None:
-            if isinstance(event, KeyboardEvent):
-                if event.key_code == Screen.KEY_ESCAPE:
-                    event = None
-            elif isinstance(event, MouseEvent) and event.buttons != 0:
-                if self._outside_frame(event):
-                    event = None
-        if event is None:
-            self._destroy()
-        return super().process_event(event)

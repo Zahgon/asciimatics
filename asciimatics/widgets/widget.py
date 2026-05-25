@@ -91,41 +91,36 @@ class Widget(metaclass=ABCMeta):
         """
         The Frame that contains this Widget.
         """
-        return self._frame
+        pass
 
     @property
     def is_valid(self) -> bool:
         """
         Whether this widget has passed its data validation or not.
         """
-        return self._is_valid
+        pass
 
     @property
     def is_tab_stop(self) -> bool:
         """
         Whether this widget is a valid tab stop for keyboard navigation.
         """
-        return self._is_tab_stop
+        pass
 
     @property
     def is_visible(self) -> bool:
         """
         Whether this widget is visible on the Canvas or not.
         """
-        assert self._frame is not None
-        return not (self._y + self._h <= self._frame.canvas.start_line
-                    or self._y >= self._frame.canvas.start_line + self._frame.canvas.height)
+        pass
 
     @property
     def disabled(self) -> bool:
         """
         Whether this widget is disabled or not.
         """
-        return self._is_disabled
+        pass
 
-    @disabled.setter
-    def disabled(self, new_value: bool):
-        self._is_disabled = new_value
 
     @property
     def custom_colour(self) -> Optional[str]:
@@ -134,18 +129,15 @@ class Widget(metaclass=ABCMeta):
 
         This must be a key name from the palette dictionary.
         """
-        return self._custom_colour
+        pass
 
-    @custom_colour.setter
-    def custom_colour(self, new_value: Optional[str]):
-        self._custom_colour = new_value
 
     @property
     def frame_update_count(self) -> int:
         """
         The number of frames before this Widget should be updated.
         """
-        return 0
+        pass
 
     @property
     def width(self) -> int:
@@ -154,7 +146,7 @@ class Widget(metaclass=ABCMeta):
 
         Only valid after the Frame has been fixed in place.
         """
-        return self._w - self._offset
+        pass
 
     def register_frame(self, frame: Frame):
         """
@@ -162,8 +154,7 @@ class Widget(metaclass=ABCMeta):
 
         :param frame: The owning Frame.
         """
-        self._frame = frame
-        self.string_len = wcswidth if self._frame.canvas.unicode_aware else len
+        pass
 
     def set_layout(self, x: int, y: int, offset: int, w: int, h: int):
         """
@@ -178,11 +169,7 @@ class Widget(metaclass=ABCMeta):
         :param w: The width of the widget.
         :param h: The height of the widget.
         """
-        self._x = x
-        self._y = y
-        self._offset = offset
-        self._w = w
-        self._h = h
+        pass
 
     def get_location(self) -> Tuple[int, int]:
         """
@@ -199,12 +186,7 @@ class Widget(metaclass=ABCMeta):
         """
         Call this to give this Widget the input focus.
         """
-        logger.debug("Widget focus: %s", self)
-        assert self._frame
-        self._has_focus = True
-        self._frame.move_to(self._x, self._y, self._h)
-        if self._on_focus is not None:
-            self._on_focus()
+        pass
 
     def is_mouse_over(self, event: MouseEvent, include_label: bool = True, width_modifier: int = 0):
         """
@@ -215,52 +197,19 @@ class Widget(metaclass=ABCMeta):
         :param width_modifier: Adjustment to width (e.g. for scroll bars).
         :returns: True if the mouse is over the active parts of the widget.
         """
-        # Disabled widgets should not react to the mouse.
-        logger.debug("Widget: %s (%d, %d) (%d, %d)", self, self._x, self._y, self._w, self._h)
-        if self._is_disabled:
-            return False
-
-        # Check this part of the canvas is visible - can't be clicked if not visible.
-        assert self._frame is not None
-        if (event.y < self._frame.canvas.start_line
-                or event.y >= self._frame.canvas.start_line + self._frame.canvas.height):
-            return False
-
-        # Check for any overlap
-        if self._y <= event.y < self._y + self._h:
-            if ((include_label and self._x <= event.x < self._x + self._w - width_modifier)
-                    or (self._x + self._offset <= event.x < self._x + self._w - width_modifier)):
-                return True
-
-        return False
+        pass
 
     def blur(self):
         """
         Call this to take the input focus from this Widget.
         """
-        logger.debug("Widget blur: %s", self)
-        self._has_focus = False
-        if self._on_blur is not None:
-            self._on_blur()
+        pass
 
     def _draw_label(self):
         """
         Draw the label for this widget if needed.
         """
-        if self._label is not None:
-            # Break the label up as required.
-            assert self._frame
-            if self._display_label is None:
-                # noinspection PyTypeChecker
-                self._display_label = _split_text(self._label,
-                                                  self._offset,
-                                                  self._h,
-                                                  self._frame.canvas.unicode_aware)
-
-            # Draw the  display label.
-            (colour, attr, background) = self._frame.palette["label"]
-            for i, text in enumerate(self._display_label):
-                self._frame.canvas.paint(text, self._x, self._y + i, colour, attr, background)
+        pass
 
     def _draw_cursor(self, char: str, frame_no: int, x: int, y: int):
         """
@@ -271,11 +220,7 @@ class Widget(metaclass=ABCMeta):
         :param x: The x coordinate for the cursor.
         :param y: The y coordinate for the cursor.
         """
-        assert self._frame is not None
-        (colour, attr, background) = self._pick_colours("readonly" if self._readonly else "edit_text")
-        if attr and (frame_no % 10 < 5 or self._frame.reduce_cpu):
-            attr |= Screen.A_REVERSE
-        self._frame.canvas.print_at(char, x, y, colour, attr, background)
+        pass
 
     def _pick_palette_key(self,
                           palette_name: str,
@@ -289,19 +234,7 @@ class Widget(metaclass=ABCMeta):
         :param allow_input_state: Whether to allow input state (e.g. focus) to affect result.
         :returns: A colour palette key to be used.
         """
-        key = palette_name
-        if self._custom_colour:
-            key = self._custom_colour
-        elif self.disabled:
-            key = "disabled"
-        elif not self._is_valid:
-            key = "invalid"
-        elif allow_input_state:
-            if self._has_focus:
-                key = "focus_" + palette_name
-            if selected:
-                key = "selected_" + key
-        return key
+        pass
 
     def _pick_colours(self,
                       palette_name: str,
@@ -313,8 +246,7 @@ class Widget(metaclass=ABCMeta):
         :param selected: Whether this item is selected or not.
         :returns: A colour tuple (fg, attr, background) to be used.
         """
-        assert self._frame is not None
-        return self._frame.palette[self._pick_palette_key(palette_name, selected)]
+        pass
 
     @abstractmethod
     def update(self, frame_no: int):
@@ -345,7 +277,7 @@ class Widget(metaclass=ABCMeta):
         """
         The label for this widget.  Can be `None`.
         """
-        return self._label
+        pass
 
     @property
     def name(self) -> Optional[str]:
@@ -353,7 +285,7 @@ class Widget(metaclass=ABCMeta):
         The name for this widget (for reference in the persistent data).  Can
         be `None`.
         """
-        return self._name
+        pass
 
     @property
     @abstractmethod

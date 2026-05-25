@@ -33,7 +33,7 @@ class ResizeScreenError(Exception):
         """
         The Scene that was running when the Screen resized.
         """
-        return self._scene
+        pass
 
 
 class StopApplication(Exception):
@@ -76,7 +76,7 @@ class NextScene(Exception):
         """
         The name of the next Scene to invoke.
         """
-        return self._name
+        pass
 
 
 class InvalidFields(Exception):
@@ -98,7 +98,7 @@ class InvalidFields(Exception):
         """
         The list of fields that are invalid.
         """
-        return self._fields
+        pass
 
 
 class Highlander(Exception):
